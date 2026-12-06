@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" fill="none">
+  <rect width="960" height="320" rx="20" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="2"/>
+  <!-- Box 1: Remote PC -->
+  <rect x="28" y="48" width="240" height="224" rx="14" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2"/>
+  <rect x="28" y="48" width="240" height="40" rx="14" fill="#EEF2FF"/>
+  <text x="148" y="73" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#3730A3">1. Remote PC (Client)</text>
+  <text x="148" y="114" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Print from Any App or VelaSpool</text>
+  <rect x="48" y="132" width="200" height="34" rx="8" fill="#F1F5F9"/>
+  <text x="148" y="154" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#334155">Word · Excel · Photoshop · Chrome</text>
+  <rect x="48" y="176" width="200" height="34" rx="8" fill="#F1F5F9"/>
+  <text x="148" y="198" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#334155">Direct PDF / DOCX / Image Upload</text>
+  <rect x="48" y="222" width="200" height="30" rx="99" fill="#DCFCE7"/>
+  <text x="148" y="241" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#166534">Signed in: user@gmail.com</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M276 160 H352" stroke="#4F46E5" stroke-width="3" stroke-dasharray="6 4"/>
+  <polygon points="352,153 364,160 352,167" fill="#4F46E5"/>
+
+  <!-- Box 2: Discovery & Tunnel -->
+  <rect x="366" y="48" width="228" height="224" rx="14" fill="#FFFFFF" stroke="#A5F3FC" stroke-width="2"/>
+  <rect x="366" y="48" width="228" height="40" rx="14" fill="#ECFEFF"/>
+  <text x="480" y="73" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#155E75">2. Same-Gmail Bridge</text>
+  <rect x="386" y="106" width="188" height="58" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="480" y="129" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Firebase Auth + RTDB</text>
+  <text x="480" y="149" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#475569">Auto-discovers your PCs (Free)</text>
+  <rect x="386" y="178" width="188" height="72" rx="10" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="480" y="201" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700" fill="#3730A3">Direct LAN or HTTPS Tunnel</text>
+  <text x="480" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#475569">Files stream directly PC-to-PC</text>
+  <text x="480" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#059669" font-weight="700">Zero files stored on cloud</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M602 160 H678" stroke="#06B6D4" stroke-width="3" stroke-dasharray="6 4"/>
+  <polygon points="678,153 690,160 678,167" fill="#06B6D4"/>
+
+  <!-- Box 3: Host PC -->
+  <rect x="692" y="48" width="240" height="224" rx="14" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2"/>
+  <rect x="692" y="48" width="240" height="40" rx="14" fill="#EEF2FF"/>
+  <text x="812" y="73" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#3730A3">3. Host PC (Printers)</text>
+  <text x="812" y="114" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#0F172A">Auto-Detected Printers</text>
+  <rect x="712" y="132" width="200" height="34" rx="8" fill="#F1F5F9"/>
+  <text x="812" y="154" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#334155">Company · Model · Color · Duplex</text>
+  <rect x="712" y="176" width="200" height="34" rx="8" fill="#F1F5F9"/>
+  <text x="812" y="198" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#334155">Prints via Windows Print Spooler</text>
+  <rect x="712" y="222" width="200" height="30" rx="99" fill="#FEE2E2"/>
+  <text x="812" y="241" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#991B1B">Auto-Deletes File When Done</text>
+</svg>

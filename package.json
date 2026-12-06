@@ -1,0 +1,94 @@
+{
+  "name": "velaspool",
+  "version": "1.0.0",
+  "description": "VelaSpool — Unified Bidirectional Remote Printing Desktop App (Host & Client) with Firebase Google Sign-In, Auto Printer Capability Detection, and Virtual Windows Printer.",
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "desktop": "electron desktop/main.js",
+    "dev": "node --watch src/server.js",
+    "build:exe": "electron-builder --win nsis portable"
+  },
+  "keywords": [
+    "velaspool",
+    "remote-printing",
+    "windows",
+    "virtual-printer",
+    "firebase-auth",
+    "cloudflare-tunnel",
+    "spooler"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^2.0.0",
+    "pdf-lib": "^1.17.1",
+    "pdf-to-printer": "^5.6.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.velaspool.app",
+    "productName": "VelaSpool",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**/*",
+      "src/**/*",
+      "public/**/*",
+      "assets/**/*",
+      "firebase-config.json",
+      ".env.example",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/pdf-to-printer/dist/SumatraPDF-*.exe",
+      "node_modules/pdf-to-printer/dist/SumatraPDF-settings.txt",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/cloudflared.exe",
+        "to": "bin/cloudflared.exe"
+      },
+      {
+        "from": "bin/ngrok.exe",
+        "to": "bin/ngrok.exe"
+      }
+    ],
+    "win": {
+      "icon": "assets/velaspool.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": true,
+      "include": "build/installer.nsh",
+      "artifactName": "VelaSpool-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "VelaSpool.exe"
+    }
+  }
+}

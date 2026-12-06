@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelaSpool Documentation — Setup, Virtual Printer &amp; GitHub Releases</title>
+  <meta name="description" content="Complete documentation for VelaSpool: Host & Client setup, Gmail login sync, auto printer detection, printing from Word/Excel/Photoshop, clean uninstall, and GitHub + Firebase deployment." />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a href="/" class="brand">
+        <img src="/logo.png" alt="VelaSpool" />
+        <span>VelaSpool</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/docs" class="active">Documentation</a>
+        <a href="/#downloads">Downloads</a>
+      </nav>
+      <div style="display:flex;gap:8px;">
+        <a href="/README.md" download="README.md" class="btn">Download README.md</a>
+        <a data-dl="setup" href="/#downloads" class="btn btn-primary">Download Installer (.exe)</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap docs-layout">
+    <aside class="docs-sidebar">
+      <h4>Documentation</h4>
+      <a href="#overview">1. How VelaSpool Works</a>
+      <a href="#quickstart">2. Quick Start (2 PCs)</a>
+      <a href="#virtual-printer">3. Print From Word, Excel &amp; Photoshop</a>
+      <a href="#autodetect">4. Auto Printer Detection</a>
+      <a href="#privacy">5. Auto-Delete &amp; Clean Uninstall</a>
+      <a href="#github-release">6. Host Downloads on GitHub</a>
+      <a href="#firebase-hosting">7. Deploy Website to Firebase</a>
+      <a href="#readme">8. Project README</a>
+    </aside>
+
+    <main class="docs-content">
+      <h1>VelaSpool Documentation</h1>
+      <p style="color:var(--muted);">
+        Everything you need to install, connect two or more PCs with Gmail, print from any Windows app, and host VelaSpool on GitHub + Firebase Hosting for free.
+      </p>
+
+      <div class="showcase-img" style="margin:20px 0;">
+        <img src="/images/architecture-diagram.svg" alt="VelaSpool Architecture" />
+      </div>
+
+      <h2 id="overview">1. How VelaSpool Works</h2>
+      <p>
+        Unlike older remote print tools that split into separate server and client installers, <strong>VelaSpool</strong> puts both roles into a single Windows app:
+      </p>
+      <ul class="list">
+        <li><strong>Host Mode (My Printers):</strong> Enabled on any Windows PC connected to physical USB, Wi-Fi, or shared network printers. VelaSpool starts a local print server, opens an encrypted Cloudflare Quick Tunnel (or optional ngrok static domain), and publishes printer capabilities to your signed-in Gmail account.</li>
+        <li><strong>Client Mode (Remote Print):</strong> On any other PC signed into the <strong>same Gmail account</strong>, VelaSpool discovers your online Host PCs automatically. It tries Direct LAN first (when on the same Wi-Fi) and falls back to the HTTPS Tunnel automatically over the internet.</li>
+      </ul>
+
+      <h2 id="quickstart">2. Quick Start (Connecting Two PCs)</h2>
+      <ol class="list">
+        <li>Download and install <strong>VelaSpool-Setup.exe</strong> (or run portable <strong>VelaSpool.exe</strong>) on <strong>PC 1</strong> (the PC connected to your printer).</li>
+        <li>Click <strong>Sign in with Gmail</strong> and sign in using your Gmail account. Leave <strong>Host Share</strong> turned ON.</li>
+        <li>Install/run VelaSpool on <strong>PC 2</strong> (your laptop or remote desktop) and click <strong>Sign in with Gmail</strong> using the <strong>exact same Gmail account</strong>.</li>
+        <li>On PC 2, go to the <strong>Remote Print</strong> tab, click your printer on PC 1, drop a PDF/Word/Excel/Image file, and click <strong>Send to Remote Printer</strong>.</li>
+      </ol>
+
+      <h2 id="virtual-printer">3. Print From Word, Excel, Photoshop &amp; Chrome</h2>
+      <div class="showcase-img" style="margin:14px 0;">
+        <img src="/images/workflow-showcase.jpg" alt="Printing from desktop applications through VelaSpool Remote Printer" />
+      </div>
+      <ol class="list">
+        <li>On your Client PC, open VelaSpool and click <strong>Install Virtual Printer</strong> (accept the Windows UAC prompt once).</li>
+        <li>This registers <strong>VelaSpool Remote Printer</strong> in Windows Control Panel &rarr; Devices and Printers.</li>
+        <li>Open <strong>Microsoft Word, Excel, Photoshop, Chrome, or Adobe Reader</strong>, press <code>Ctrl+P</code>, and select <strong>VelaSpool Remote Printer</strong>.</li>
+        <li>VelaSpool automatically intercepts the print job, brings up its target picker dialog, and lets you choose the remote PC, printer, copies, B&amp;W/Color, and 2-sided Duplex before streaming it to your Host PC.</li>
+      </ol>
+
+      <h2 id="autodetect">4. Auto Printer Detection</h2>
+      <p>VelaSpool inspects Windows printer drivers and PrintCapabilities XML automatically:</p>
+      <ul class="list">
+        <li><strong>Company / Brand:</strong> Brother, HP, Canon, Epson, Samsung, Xerox, Ricoh, Kyocera, Pantum, Lexmark, and more.</li>
+        <li><strong>Model &amp; Connection:</strong> Extracts driver model and classifies USB, Wi-Fi / Network, Windows Shared, and Virtual printers.</li>
+        <li><strong>Color vs B&amp;W &amp; Duplex:</strong> Automatically locks Color mode on monochrome printers and disables 2-sided printing on simplex-only hardware.</li>
+      </ul>
+
+      <h2 id="privacy">5. Automatic File Deletion &amp; Complete Zero-Leftover Uninstall</h2>
+      <ul class="list">
+        <li><strong>Zero Uploaded Data Retention:</strong> All uploaded source files and temporary converted PDFs are deleted from disk immediately after printing completes, cancels, or expires.</li>
+        <li><strong>Full Windows Uninstaller (<code>VelaSpool-Setup.exe</code>):</strong> Uninstalling from <em>Windows Settings &rarr; Apps</em> automatically stops background processes, removes <code>VelaSpool Remote Printer</code>, deletes <code>C:\ProgramData\VelaSpool</code>, wipes <code>%APPDATA%\VelaSpool</code> and <code>%LOCALAPPDATA%\VelaSpool</code>, and cleans startup registry entries.</li>
+        <li><strong>In-App Wipe (Portable &amp; Installed):</strong> Open <strong>Settings &amp; Firebase &rarr; Uninstall &amp; Wipe All PC Data</strong> to wipe everything cleanly at any time.</li>
+      </ul>
+
+      <h2 id="github-release">6. How to Host the <code>.exe</code> Files on GitHub Releases</h2>
+      <ol class="list">
+        <li>Create a public GitHub repository (e.g., <code>https://github.com/&lt;your-username&gt;/velaspool</code>).</li>
+        <li>Go to <strong>Releases &rarr; Draft a new release</strong> (e.g., tag <code>v1.0.0</code>).</li>
+        <li>Attach both files from <code>velaspool\dist\</code>:
+          <ul>
+            <li><code>VelaSpool-Setup.exe</code></li>
+            <li><code>VelaSpool.exe</code></li>
+          </ul>
+        </li>
+        <li>Click <strong>Publish release</strong>.</li>
+        <li>Open <code>velaspool\website\public\config.js</code> and set your GitHub username and repo name:
+          <pre><code>window.VELASPOOL_GITHUB = {
+  owner: 'YOUR_GITHUB_USERNAME',
+  repo: 'velaspool',
+  setupFilename: 'VelaSpool-Setup.exe',
+  portableFilename: 'VelaSpool.exe'
+};</code></pre>
+        </li>
+      </ol>
+      <div class="callout">
+        Once updated, this website automatically detects your latest GitHub Release tag, file sizes, and direct download URLs using GitHub Releases.
+      </div>
+
+      <h2 id="firebase-hosting">7. Deploy This Website Free on Firebase Hosting</h2>
+      <p>The <code>velaspool\website\</code> folder is already pre-configured for your <code>velaspool-app</code> Firebase project:</p>
+      <pre><code>cd velaspool\website
+deploy-to-firebase.bat</code></pre>
+      <p>Your site goes live with free HTTPS at <code>https://velaspool-app.web.app</code>.</p>
+
+      <h2 id="readme">8. Full Project README</h2>
+      <pre id="readmePre"><code>Loading README.md...</code></pre>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div><strong>VelaSpool</strong> &mdash; Remote Printer Bridge for Windows</div>
+      <div><a href="/">Home</a> &middot; <a href="/#downloads">Downloads</a></div>
+    </div>
+  </footer>
+
+  <script src="/config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

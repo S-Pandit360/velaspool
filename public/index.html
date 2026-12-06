@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelaSpool — Remote Printer Bridge</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="/logo.png" alt="VelaSpool" class="brand-logo" />
+        <div>
+          <div class="brand-name">VelaSpool</div>
+          <div class="brand-sub" id="deviceNameSubtitle">Windows PC</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="remote-print">Remote Print</button>
+        <button class="nav-tab" data-tab="my-printers">My Printers (Host)</button>
+        <button class="nav-tab" data-tab="activity">Activity</button>
+        <button class="nav-tab" data-tab="settings">Settings &amp; Firebase</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="topVirtualPrinterBtn" class="pill-btn" type="button" title="Print from Word, Excel, Photoshop, Chrome">
+          <span class="dot" id="vpDot"></span>
+          <span id="vpBtnText">Virtual Printer</span>
+        </button>
+
+        <label class="host-switch" title="Share this PC's connected printers with your Gmail account">
+          <input type="checkbox" id="hostModeToggle" />
+          <span class="switch-track"></span>
+          <span class="switch-label">Host Share</span>
+        </label>
+
+        <div id="accountArea" class="account-area">
+          <button id="signInBtn" class="btn btn-google btn-sm" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.96 2.31-2.05 3.02l3.31 2.57c1.93-1.78 3.04-4.4 3.04-7.49 0-.72-.06-1.41-.19-2.08H12z"/>
+              <path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.43l-3.31-2.57c-.92.62-2.1.98-3.31.98-2.55 0-4.71-1.72-5.48-4.04H3.1v2.64C4.75 19.86 8.12 22 12 22z"/>
+              <path fill="#4A90E2" d="M6.52 13.94A5.98 5.98 0 0 1 6.2 12c0-.67.12-1.32.32-1.94V7.42H3.1A9.97 9.97 0 0 0 2 12c0 1.61.39 3.13 1.1 4.58l3.42-2.64z"/>
+              <path fill="#FBBC05" d="M12 6.02c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 3.02 14.7 2 12 2 8.12 2 4.75 4.14 3.1 7.42l3.42 2.64C7.29 7.74 9.45 6.02 12 6.02z"/>
+            </svg>
+            <span>Sign in with Gmail</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Setup / Auth Banner -->
+    <section id="setupBanner" class="banner hidden"></section>
+
+    <!-- Pending Captured Prints Banner (from Word, Excel, Photoshop, etc.) -->
+    <section id="captureBanner" class="capture-banner hidden"></section>
+
+    <!-- TAB 1: REMOTE PRINT (CLIENT) -->
+    <main class="tab-panel active" id="tab-remote-print">
+      <div class="grid-2col">
+        <!-- Left Column: Remote PCs & Auto-detected Printers -->
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>1. Select Remote PC &amp; Printer</h2>
+              <p class="muted">PCs logged into the same Gmail account appear here automatically.</p>
+            </div>
+            <button id="refreshDevicesBtn" class="btn btn-ghost btn-sm" type="button">Refresh PCs</button>
+          </div>
+
+          <div id="remoteDevicesList" class="devices-list">
+            <div class="empty-state">Sign in with Google to view your connected PCs and printers.</div>
+          </div>
+
+          <div class="vp-callout">
+            <div>
+              <strong>Print from Word, Excel, Photoshop, or Chrome</strong>
+              <p class="muted">Install <code>VelaSpool Remote Printer</code> in Windows Control Panel to print from any desktop app to your remote PC.</p>
+            </div>
+            <div class="vp-callout-actions">
+              <button id="installVpBtn" class="btn btn-outline btn-sm" type="button">Install Virtual Printer</button>
+              <button id="uninstallVpBtn" class="btn btn-ghost btn-sm hidden" type="button">Uninstall</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Column: Document Upload & Driver Print Options -->
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>2. Document &amp; Print Settings</h2>
+              <p class="muted" id="selectedPrinterSummary">Choose a printer on the left to configure options.</p>
+            </div>
+          </div>
+
+          <form id="directPrintForm" class="print-form">
+            <div id="dropZone" class="drop-zone">
+              <input type="file" id="fileInput" accept=".pdf,.docx,.doc,.xlsx,.xls,.jpg,.jpeg,.png,.txt" hidden />
+              <div class="drop-zone-title" id="dropFileName">Drop a PDF, Word, Excel, Image, or TXT file here</div>
+              <div class="drop-zone-sub" id="dropFileMeta">or click to browse (max 35 MB)</div>
+            </div>
+
+            <div class="options-grid">
+              <label class="field">
+                <span>Copies</span>
+                <input type="number" id="optCopies" min="1" max="50" value="1" />
+              </label>
+
+              <label class="field">
+                <span>Color Mode</span>
+                <select id="optColor">
+                  <option value="bw">Black &amp; White</option>
+                  <option value="color">Color</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>2-Sided (Duplex)</span>
+                <select id="optDuplex">
+                  <option value="none">Single-Sided (1-Sided)</option>
+                  <option value="long_edge">2-Sided (Flip on Long Edge)</option>
+                  <option value="short_edge">2-Sided (Flip on Short Edge)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Paper Size</span>
+                <select id="optPaperSize">
+                  <option value="A4">A4</option>
+                  <option value="Letter">Letter</option>
+                  <option value="Legal">Legal</option>
+                  <option value="Executive">Executive</option>
+                  <option value="A5">A5</option>
+                  <option value="A6">A6</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Orientation</span>
+                <select id="optOrientation">
+                  <option value="portrait">Portrait</option>
+                  <option value="landscape">Landscape</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Pages per Sheet</span>
+                <select id="optMultiplePage">
+                  <option value="normal">Normal (1 per sheet)</option>
+                  <option value="2in1">2 in 1</option>
+                  <option value="4in1">4 in 1</option>
+                  <option value="6in1">6 in 1</option>
+                  <option value="9in1">9 in 1</option>
+                  <option value="16in1">16 in 1</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Page Range</span>
+                <input type="text" id="optPageRange" placeholder="all or 1-3,5" value="all" />
+              </label>
+
+              <label class="field">
+                <span>Scaling</span>
+                <select id="optScaling">
+                  <option value="fit">Fit to Page</option>
+                  <option value="shrink">Shrink Oversized</option>
+                  <option value="noscale">Actual Size</option>
+                </select>
+              </label>
+
+              <label class="field field-wide">
+                <span>Watermark (Optional)</span>
+                <input type="text" id="optWatermark" maxlength="48" placeholder="e.g. CONFIDENTIAL" />
+              </label>
+            </div>
+
+            <!-- Live Mini Preview -->
+            <div class="preview-strip">
+              <div class="sheet-preview" id="sheetPreview">
+                <div class="sheet-grid" id="sheetGrid"></div>
+                <div class="sheet-wm" id="sheetWm"></div>
+              </div>
+              <div class="preview-meta" id="previewMeta">
+                <strong>A4 Portrait</strong>
+                <span class="muted">Select a file and target printer to start remote printing.</span>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <div id="printFormStatus" class="status-msg"></div>
+              <button type="submit" id="sendPrintBtn" class="btn btn-primary">Send to Remote Printer</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: MY PRINTERS (HOST) -->
+    <main class="tab-panel" id="tab-my-printers">
+      <div class="host-header-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Connected Local Printers (Auto-Detected)</h2>
+              <p class="muted">Company, Model, Color/B&amp;W, and Duplex capabilities are detected automatically from Windows drivers.</p>
+            </div>
+            <button id="refreshLocalPrintersBtn" class="btn btn-outline btn-sm" type="button">Scan Printers</button>
+          </div>
+          <div id="localPrintersList" class="local-printers-grid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Host Connection &amp; Safety</h2>
+              <p class="muted">How other PCs on your Gmail account reach this PC.</p>
+            </div>
+            <button id="emergencyStopBtn" class="btn btn-danger btn-sm" type="button">Emergency Stop</button>
+          </div>
+          <div id="tunnelInfoBox" class="tunnel-box"></div>
+        </section>
+      </div>
+
+      <section class="panel mt-16">
+        <div class="panel-head">
+          <div>
+            <h2>Incoming Print Queue &amp; Live Windows Spooler</h2>
+            <p class="muted">Jobs sent to this PC from your other devices.</p>
+          </div>
+        </div>
+        <div id="incomingQueueList" class="jobs-table-wrap"></div>
+      </section>
+    </main>
+
+    <!-- TAB 3: ACTIVITY -->
+    <main class="tab-panel" id="tab-activity">
+      <div class="grid-2col">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Outgoing Remote Jobs (Sent from this PC)</h2>
+          </div>
+          <div id="outgoingJobsList" class="jobs-table-wrap"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Audit Log</h2>
+          </div>
+          <div id="auditLogList" class="audit-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 4: SETTINGS & FIREBASE -->
+    <main class="tab-panel" id="tab-settings">
+      <div class="grid-2col">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Firebase Google Sign-In Setup</h2>
+              <p class="muted">Both Host PC and Remote PCs connect through your Firebase project using the same Gmail account.</p>
+            </div>
+          </div>
+
+          <form id="firebaseConfigForm" class="stack-form">
+            <label class="field">
+              <span>Quick Paste Firebase Web Config JSON (Optional)</span>
+              <textarea id="fbJsonPaste" rows="4" placeholder='Paste firebaseConfig { apiKey: "...", authDomain: "...", projectId: "..." } here to auto-fill'></textarea>
+            </label>
+            <div class="options-grid">
+              <label class="field">
+                <span>API Key</span>
+                <input type="text" id="fbApiKey" required placeholder="AIzaSy..." />
+              </label>
+              <label class="field">
+                <span>Project ID</span>
+                <input type="text" id="fbProjectId" required placeholder="my-velaspool-app" />
+              </label>
+              <label class="field">
+                <span>Auth Domain</span>
+                <input type="text" id="fbAuthDomain" placeholder="my-velaspool-app.firebaseapp.com" />
+              </label>
+              <label class="field">
+                <span>Realtime Database URL (Optional — leave empty to use Firestore)</span>
+                <input type="text" id="fbDatabaseUrl" placeholder="https://my-app-default-rtdb.firebaseio.com" />
+              </label>
+            </div>
+            <div class="form-footer">
+              <span id="fbSaveStatus" class="status-msg"></span>
+              <button type="submit" class="btn btn-primary btn-sm">Save Firebase Config</button>
+            </div>
+          </form>
+
+          <div class="rules-box">
+            <div class="rules-head">
+              <strong>Required Realtime Database Rules (or Firestore Rules)</strong>
+              <button id="copyRulesBtn" class="btn btn-ghost btn-sm" type="button">Copy Rules</button>
+            </div>
+            <pre id="firestoreRulesPre">{
+  "rules": {
+    "velaspool_users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}</pre>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Device &amp; Tunnel Settings</h2>
+              <p class="muted">Configure how this PC identifies itself and exposes its printers.</p>
+            </div>
+          </div>
+
+          <form id="appSettingsForm" class="stack-form">
+            <label class="field">
+              <span>This PC's Name</span>
+              <input type="text" id="setDeviceName" required />
+            </label>
+
+            <label class="check-row">
+              <input type="checkbox" id="setAutoPopup" />
+              <span>Automatically pop open VelaSpool when printing from Word / Excel / Photoshop</span>
+            </label>
+
+            <label class="check-row">
+              <input type="checkbox" id="setAutoDelete" />
+              <span>Automatically delete temporary print files after printing completes</span>
+            </label>
+
+            <hr class="sep" />
+
+            <label class="field">
+              <span>Internet Tunnel Provider</span>
+              <select id="setTunnelProvider">
+                <option value="cloudflare_quick">Cloudflare Quick Tunnel (Free, Zero-Config)</option>
+                <option value="ngrok_static">ngrok Static Domain (Permanent URL)</option>
+              </select>
+            </label>
+
+            <div id="ngrokFields" class="options-grid hidden">
+              <label class="field">
+                <span>ngrok Static Domain</span>
+                <input type="text" id="setNgrokDomain" placeholder="your-domain.ngrok-free.app" />
+              </label>
+              <label class="field">
+                <span>ngrok Authtoken</span>
+                <input type="password" id="setNgrokToken" placeholder="Leave blank to keep existing" />
+              </label>
+            </div>
+
+            <div class="form-footer">
+              <span id="settingsSaveStatus" class="status-msg"></span>
+              <button type="submit" class="btn btn-primary btn-sm">Save Settings</button>
+            </div>
+          </form>
+
+          <hr class="sep" style="margin:18px 0;" />
+
+          <div>
+            <h3 style="margin:0 0 6px;font-size:15px;color:#b91c1c;">Complete Uninstall &amp; Remove All Data</h3>
+            <p class="muted">Signs out of Gmail, removes <code>VelaSpool Remote Printer</code>, deletes all local databases, logs, caches, and temporary folders so zero VelaSpool data stays on this PC.</p>
+            <label class="check-row mt-8">
+              <input type="checkbox" id="wipeDeleteExe" checked />
+              <span>Also delete portable <code>VelaSpool.exe</code> (if running portable)</span>
+            </label>
+            <div class="form-footer">
+              <span id="wipeStatus" class="status-msg"></span>
+              <button id="wipeAllBtn" class="btn btn-danger btn-sm" type="button">Uninstall &amp; Wipe All PC Data</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal for Print Captured from Word / Excel / Photoshop / Chrome -->
+  <div id="captureModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3>Print from Desktop App Captured</h3>
+          <p class="muted" id="capMetaText">Choose which remote PC and printer to print this document on.</p>
+        </div>
+        <button id="closeCaptureModal" class="btn btn-ghost btn-sm" type="button">Dismiss</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="options-grid">
+          <label class="field field-wide">
+            <span>Target Remote PC &amp; Printer</span>
+            <select id="capPrinterSelect"></select>
+          </label>
+          <label class="field">
+            <span>Copies</span>
+            <input type="number" id="capCopies" min="1" max="50" value="1" />
+          </label>
+          <label class="field">
+            <span>Color Mode</span>
+            <select id="capColor">
+              <option value="bw">Black &amp; White</option>
+              <option value="color">Color</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>2-Sided (Duplex)</span>
+            <select id="capDuplex">
+              <option value="none">Single-Sided</option>
+              <option value="long_edge">2-Sided (Long Edge)</option>
+              <option value="short_edge">2-Sided (Short Edge)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Paper Size</span>
+            <select id="capPaperSize">
+              <option value="A4">A4</option>
+              <option value="Letter">Letter</option>
+              <option value="Legal">Legal</option>
+            </select>
+          </label>
+        </div>
+        <div id="capStatus" class="status-msg mt-8"></div>
+      </div>
+
+      <div class="modal-foot">
+        <button id="capCancelBtn" class="btn btn-outline" type="button">Cancel &amp; Discard</button>
+        <button id="capSendBtn" class="btn btn-primary" type="button">Print on Remote PC</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelaSpool — Sign in with Google</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: linear-gradient(135deg, #eef2ff 0%, #ecfeff 100%); color: #0f172a;
+    }
+    .card {
+      width: min(440px, 92vw); background: #fff; border-radius: 20px; padding: 32px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12); border: 1px solid #e2e8f0; text-align: center;
+    }
+    .logo { width: 56px; height: 56px; margin-bottom: 12px; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0 0 22px; color: #475569; font-size: 14px; line-height: 1.5; }
+    button {
+      width: 100%; padding: 12px 18px; border-radius: 12px; border: 1px solid #cbd5e1;
+      background: #4f46e5; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    button:hover { background: #4338ca; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status { margin-top: 16px; font-size: 13px; color: #334155; min-height: 20px; }
+    .ok { color: #059669; font-weight: 600; }
+    .err { color: #dc2626; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="/logo.png" alt="VelaSpool" />
+    <h1>Sign in to VelaSpool</h1>
+    <p>100% Free Gmail sync: sign in with the same Gmail account on your Host PC (with printers) and your Remote PCs to connect them automatically.</p>
+    <button id="googleBtn" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.96 2.31-2.05 3.02l3.31 2.57c1.93-1.78 3.04-4.4 3.04-7.49 0-.72-.06-1.41-.19-2.08H12z"/>
+        <path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.43l-3.31-2.57c-.92.62-2.1.98-3.31.98-2.55 0-4.71-1.72-5.48-4.04H3.1v2.64C4.75 19.86 8.12 22 12 22z"/>
+        <path fill="#4A90E2" d="M6.52 13.94A5.98 5.98 0 0 1 6.2 12c0-.67.12-1.32.32-1.94V7.42H3.1A9.97 9.97 0 0 0 2 12c0 1.61.39 3.13 1.1 4.58l3.42-2.64z"/>
+        <path fill="#FBBC05" d="M12 6.02c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 3.02 14.7 2 12 2 8.12 2 4.75 4.14 3.1 7.42l3.42 2.64C7.29 7.74 9.45 6.02 12 6.02z"/>
+      </svg>
+      <span>Continue with Gmail / Google</span>
+    </button>
+    <div id="status" class="status">Loading Firebase configuration...</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+
+    const btn = document.getElementById('googleBtn');
+    const statusEl = document.getElementById('status');
+    btn.disabled = true;
+
+    async function init() {
+      try {
+        const res = await fetch('/api/local/firebase-public-config');
+        if (!res.ok) {
+          statusEl.className = 'status err';
+          statusEl.textContent = 'Firebase is not configured yet. Save your Firebase config inside VelaSpool Settings first.';
+          return;
+        }
+        const fbConfig = await res.json();
+        const app = initializeApp(fbConfig);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        btn.disabled = false;
+        statusEl.textContent = 'Click above to sign in with your Gmail account.';
+
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          statusEl.className = 'status';
+          statusEl.textContent = 'Waiting for Google Sign-In popup...';
+          try {
+            const cred = await signInWithPopup(auth, provider);
+            const user = cred.user;
+            const idToken = await user.getIdToken();
+            const tokenResult = await user.getIdTokenResult();
+            const expiresAt = Date.parse(tokenResult.expirationTime) || (Date.now() + 3500 * 1000);
+
+            statusEl.textContent = 'Connecting your PC to VelaSpool...';
+            const completeRes = await fetch('/api/local/auth/complete', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                uid: user.uid,
+                email: user.email,
+                displayName: user.displayName,
+                photoURL: user.photoURL,
+                idToken,
+                refreshToken: user.refreshToken,
+                expiresAt
+              })
+            });
+
+            if (!completeRes.ok) {
+              const errData = await completeRes.json().catch(() => ({}));
+              throw new Error(errData.error || 'Failed to save session in VelaSpool');
+            }
+
+            statusEl.className = 'status ok';
+            statusEl.textContent = `Signed in as ${user.email}! You can close this tab and return to VelaSpool.`;
+          } catch (err) {
+            statusEl.className = 'status err';
+            statusEl.textContent = err.message || 'Google Sign-In failed.';
+            btn.disabled = false;
+          }
+        });
+      } catch (err) {
+        statusEl.className = 'status err';
+        statusEl.textContent = err.message || 'Could not initialize Firebase.';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
