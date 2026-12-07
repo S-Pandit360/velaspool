@@ -72,7 +72,7 @@ function openGoogleSignIn() {
     $('fbSaveStatus').textContent = 'Save your Firebase Web Config here first, then sign in with Google.';
     return;
   }
-  window.open('/auth-bridge', '_blank');
+  window.open(`http://localhost:${window.location.port || 3090}/auth-bridge`, '_blank');
 }
 
 function renderBanner(auth) {

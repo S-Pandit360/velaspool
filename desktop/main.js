@@ -67,7 +67,7 @@ function createWindow(initialQuery = '') {
     }
   });
 
-  mainWindow.loadURL(`http://127.0.0.1:${config.PORT}/${initialQuery}`);
+  mainWindow.loadURL(`http://localhost:${config.PORT}/${initialQuery}`);
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);

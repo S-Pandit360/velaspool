@@ -47,12 +47,46 @@
   </div>
 
   <script type="module">
+    if (window.location.hostname === '127.0.0.1') {
+      window.location.replace(window.location.href.replace('://127.0.0.1', '://localhost'));
+    }
+
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 
     const btn = document.getElementById('googleBtn');
     const statusEl = document.getElementById('status');
     btn.disabled = true;
+
+    async function completeLocalLogin(user) {
+      const idToken = await user.getIdToken();
+      const tokenResult = await user.getIdTokenResult();
+      const expiresAt = Date.parse(tokenResult.expirationTime) || (Date.now() + 3500 * 1000);
+
+      statusEl.className = 'status';
+      statusEl.textContent = 'Connecting your PC to VelaSpool...';
+      const completeRes = await fetch('/api/local/auth/complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName,
+          photoURL: user.photoURL,
+          idToken,
+          refreshToken: user.refreshToken,
+          expiresAt
+        })
+      });
+
+      if (!completeRes.ok) {
+        const errData = await completeRes.json().catch(() => ({}));
+        throw new Error(errData.error || 'Failed to save session in VelaSpool');
+      }
+
+      statusEl.className = 'status ok';
+      statusEl.textContent = `Signed in as ${user.email}! You can close this tab and return to VelaSpool.`;
+    }
 
     async function init() {
       try {
@@ -68,6 +102,18 @@
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
 
+        // Handle redirect flow if browser fell back from popup
+        try {
+          const redir = await getRedirectResult(auth);
+          if (redir && redir.user) {
+            await completeLocalLogin(redir.user);
+            return;
+          }
+        } catch (redirErr) {
+          statusEl.className = 'status err';
+          statusEl.textContent = redirErr.message || 'Sign-in redirect failed.';
+        }
+
         btn.disabled = false;
         statusEl.textContent = 'Click above to sign in with your Gmail account.';
 
@@ -77,34 +123,13 @@
           statusEl.textContent = 'Waiting for Google Sign-In popup...';
           try {
             const cred = await signInWithPopup(auth, provider);
-            const user = cred.user;
-            const idToken = await user.getIdToken();
-            const tokenResult = await user.getIdTokenResult();
-            const expiresAt = Date.parse(tokenResult.expirationTime) || (Date.now() + 3500 * 1000);
-
-            statusEl.textContent = 'Connecting your PC to VelaSpool...';
-            const completeRes = await fetch('/api/local/auth/complete', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                uid: user.uid,
-                email: user.email,
-                displayName: user.displayName,
-                photoURL: user.photoURL,
-                idToken,
-                refreshToken: user.refreshToken,
-                expiresAt
-              })
-            });
-
-            if (!completeRes.ok) {
-              const errData = await completeRes.json().catch(() => ({}));
-              throw new Error(errData.error || 'Failed to save session in VelaSpool');
-            }
-
-            statusEl.className = 'status ok';
-            statusEl.textContent = `Signed in as ${user.email}! You can close this tab and return to VelaSpool.`;
+            await completeLocalLogin(cred.user);
           } catch (err) {
+            if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+              statusEl.textContent = 'Popup blocked — redirecting to Google Sign-In...';
+              await signInWithRedirect(auth, provider);
+              return;
+            }
             statusEl.className = 'status err';
             statusEl.textContent = err.message || 'Google Sign-In failed.';
             btn.disabled = false;
