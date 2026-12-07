@@ -53,6 +53,11 @@ const {
   sendFileToRemoteHost,
   fetchRemoteJobStatus
 } = require('../clientRelay');
+const {
+  checkForUpdates,
+  downloadAndInstallUpdate,
+  getUpdateState
+} = require('../updater');
 
 const router = express.Router();
 
@@ -124,7 +129,8 @@ router.get('/local/state', async (_req, res) => {
       incomingJobs,
       outgoingJobs,
       pendingCaptures: listPendingCaptures(),
-      auditLogs
+      auditLogs,
+      update: getUpdateState()
     });
   } catch (err) {
     res.status(500).json({ error: err.message || 'Failed to load state' });
@@ -494,6 +500,32 @@ router.post('/local/jobs/:id/cancel', async (req, res) => {
   `).run(new Date().toISOString(), job.id);
   deleteJobFiles(job);
   res.json({ ok: true });
+});
+
+router.post('/local/updates/check', async (_req, res) => {
+  const update = await checkForUpdates(true);
+  res.json({ ok: true, update });
+});
+
+router.post('/local/updates/install', async (_req, res) => {
+  try {
+    const current = getUpdateState();
+    if (!current.updateAvailable) {
+      await checkForUpdates(true);
+    }
+    const checked = getUpdateState();
+    if (!checked.updateAvailable) {
+      return res.status(400).json({ error: checked.error || 'Already up to date' });
+    }
+    if (!checked.isPackaged) {
+      return res.status(400).json({ error: 'Auto-install only runs in the packaged VelaSpool.exe / installed app.' });
+    }
+    // Run download asynchronously so UI can poll progress
+    downloadAndInstallUpdate().catch(() => {});
+    return res.json({ ok: true, update: getUpdateState() });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Update failed' });
+  }
 });
 
 let onAppUninstallExit = null;

@@ -1,6 +1,6 @@
 {
   "name": "velaspool",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "VelaSpool — Unified Bidirectional Remote Printing Desktop App (Host & Client) with Firebase Google Sign-In, Auto Printer Capability Detection, and Virtual Windows Printer.",
   "main": "desktop/main.js",
   "scripts": {

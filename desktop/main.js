@@ -11,6 +11,7 @@ const { getAppSettings } = require('../src/db');
 const { startServer, setOnCaptureHandler, setUninstallExitHandler } = require('../src/server');
 const { stopTunnel } = require('../src/tunnelManager');
 const { getAuthStateSafe } = require('../src/firebaseService');
+const { startAutoUpdateChecker, checkForUpdates, getUpdateState } = require('../src/updater');
 
 let mainWindow = null;
 let tray = null;
@@ -85,6 +86,7 @@ function createWindow(initialQuery = '') {
 function buildTrayMenu() {
   const auth = getAuthStateSafe();
   const settings = getAppSettings();
+  const upd = getUpdateState();
   return Menu.buildFromTemplate([
     { label: 'Open VelaSpool', click: () => showMainWindow() },
     {
@@ -94,6 +96,13 @@ function buildTrayMenu() {
     {
       label: `Printer Sharing: ${settings.host_mode_enabled ? 'ON' : 'OFF'}`,
       enabled: false
+    },
+    {
+      label: upd.updateAvailable ? `Update Available (v${upd.latestVersion})` : `Check for Updates (v${upd.currentVersion})`,
+      click: () => {
+        checkForUpdates(true);
+        showMainWindow();
+      }
     },
     { type: 'separator' },
     {
@@ -131,6 +140,16 @@ if (!gotLock) {
     });
 
     await startServer();
+    startAutoUpdateChecker({
+      isPackaged: app.isPackaged,
+      onExit: () => {
+        isQuitting = true;
+        if (tray) {
+          try { tray.destroy(); } catch {}
+        }
+        app.exit(0);
+      }
+    });
     createWindow();
 
     tray = new Tray(getAppIcon(true));

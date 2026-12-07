@@ -772,6 +772,105 @@ $('wipeAllBtn').addEventListener('click', async () => {
   }
 });
 
+let updatePollTimer = null;
+
+function renderUpdateState(upd) {
+  if (!upd) return;
+  const banner = $('updateBanner');
+  const summary = $('updateSettingsSummary');
+  const progWrap = $('updateProgressWrap');
+  const progBar = $('updateProgressBar');
+  const statusMsg = $('updateStatusMsg');
+  const installBtn = $('installUpdateBtn');
+
+  const modeLabel = upd.isPortable ? 'Portable EXE' : (upd.isPackaged ? 'Windows Installer' : 'Dev Mode');
+  if (summary) {
+    summary.textContent = `Current Version: v${upd.currentVersion} (${modeLabel})${upd.latestVersion ? ` · Latest on GitHub: v${upd.latestVersion}` : ''}`;
+  }
+
+  if (upd.status === 'downloading' || upd.status === 'installing') {
+    progWrap.classList.remove('hidden');
+    progBar.style.width = `${upd.progress || 0}%`;
+    statusMsg.className = 'status-msg';
+    statusMsg.textContent = upd.status === 'installing'
+      ? 'Installing update and restarting VelaSpool...'
+      : `Downloading v${upd.latestVersion}: ${upd.progress || 0}% (${(upd.downloadedBytes / 1048576).toFixed(1)} MB)`;
+    installBtn.classList.add('hidden');
+    if (!updatePollTimer) {
+      updatePollTimer = setInterval(refreshAll, 1000);
+    }
+  } else {
+    if (updatePollTimer) {
+      clearInterval(updatePollTimer);
+      updatePollTimer = null;
+    }
+    progWrap.classList.add('hidden');
+    if (upd.status === 'error') {
+      statusMsg.className = 'status-msg err';
+      statusMsg.textContent = upd.error || 'Update error';
+    } else if (upd.updateAvailable) {
+      statusMsg.className = 'status-msg ok';
+      statusMsg.textContent = `v${upd.latestVersion} is ready to install!`;
+      installBtn.classList.remove('hidden');
+    } else if (upd.status === 'up_to_date') {
+      statusMsg.className = 'status-msg ok';
+      statusMsg.textContent = 'You are running the latest version.';
+      installBtn.classList.add('hidden');
+    } else {
+      installBtn.classList.add('hidden');
+    }
+  }
+
+  if (upd.updateAvailable || upd.status === 'downloading' || upd.status === 'installing') {
+    banner.classList.remove('hidden');
+    if (upd.status === 'downloading') {
+      banner.innerHTML = `
+        <div style="flex:1;">
+          <strong>Downloading Update v${escapeHtml(upd.latestVersion)}... (${upd.progress || 0}%)</strong>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${upd.progress || 0}%"></div></div>
+        </div>
+      `;
+    } else if (upd.status === 'installing') {
+      banner.innerHTML = `<div><strong>Installing VelaSpool v${escapeHtml(upd.latestVersion)}...</strong> App will restart automatically.</div>`;
+    } else {
+      banner.innerHTML = `
+        <div><strong>New Update Available: v${escapeHtml(upd.latestVersion)}</strong> (You are on v${escapeHtml(upd.currentVersion)})</div>
+        <button id="bannerInstallUpdateBtn" class="btn btn-primary btn-sm" type="button">Download &amp; Update Now</button>
+      `;
+      $('bannerInstallUpdateBtn').addEventListener('click', triggerUpdateInstall);
+    }
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+async function triggerUpdateInstall() {
+  try {
+    await api('/api/local/updates/install', { method: 'POST' });
+    await refreshAll();
+  } catch (err) {
+    alert('Update failed: ' + err.message);
+  }
+}
+
+$('checkUpdatesBtn').addEventListener('click', async () => {
+  const btn = $('checkUpdatesBtn');
+  btn.disabled = true;
+  $('updateStatusMsg').className = 'status-msg';
+  $('updateStatusMsg').textContent = 'Checking GitHub Releases...';
+  try {
+    const data = await api('/api/local/updates/check', { method: 'POST' });
+    renderUpdateState(data.update);
+  } catch (err) {
+    $('updateStatusMsg').className = 'status-msg err';
+    $('updateStatusMsg').textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('installUpdateBtn').addEventListener('click', triggerUpdateInstall);
+
 async function refreshRemoteDevices() {
   if (!appState?.auth?.signedIn) {
     remoteDevices = [];
@@ -815,6 +914,7 @@ async function refreshAll() {
   renderJobsTable('outgoingJobsList', appState.outgoingJobs, false);
   renderAuditLogs(appState.auditLogs);
   renderCaptures(appState.pendingCaptures);
+  renderUpdateState(appState.update);
 
   if (!settingsHydrated) {
     settingsHydrated = true;

@@ -54,6 +54,9 @@
     <!-- Setup / Auth Banner -->
     <section id="setupBanner" class="banner hidden"></section>
 
+    <!-- App Auto-Update Banner -->
+    <section id="updateBanner" class="update-banner hidden"></section>
+
     <!-- Pending Captured Prints Banner (from Word, Excel, Photoshop, etc.) -->
     <section id="captureBanner" class="capture-banner hidden"></section>
 
@@ -362,6 +365,23 @@
               <button type="submit" class="btn btn-primary btn-sm">Save Settings</button>
             </div>
           </form>
+
+          <hr class="sep" style="margin:18px 0;" />
+
+          <div>
+            <h3 style="margin:0 0 6px;font-size:15px;">App Updates (GitHub Releases)</h3>
+            <p class="muted" id="updateSettingsSummary">Checking installed version...</p>
+            <div class="progress-wrap hidden" id="updateProgressWrap">
+              <div class="progress-bar" id="updateProgressBar"></div>
+            </div>
+            <div class="form-footer">
+              <span id="updateStatusMsg" class="status-msg"></span>
+              <div style="display:flex;gap:8px;">
+                <button id="checkUpdatesBtn" class="btn btn-outline btn-sm" type="button">Check for Updates</button>
+                <button id="installUpdateBtn" class="btn btn-primary btn-sm hidden" type="button">Download &amp; Install Update</button>
+              </div>
+            </div>
+          </div>
 
           <hr class="sep" style="margin:18px 0;" />
 
