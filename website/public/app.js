@@ -1,8 +1,12 @@
 const gh = window.VELASPOOL_GITHUB || {
-  owner: 'YOUR_GITHUB_USERNAME',
+  owner: 'S-Pandit360',
   repo: 'velaspool',
   setupFilename: 'VelaSpool-Setup.exe',
-  portableFilename: 'VelaSpool.exe'
+  portableFilename: 'VelaSpool.exe',
+  macArmFilename: 'VelaSpool-Mac-arm64.dmg',
+  macX64Filename: 'VelaSpool-Mac-x64.dmg',
+  linuxAppImageFilename: 'VelaSpool-Linux-x86_64.AppImage',
+  linuxDebFilename: 'VelaSpool-Linux-amd64.deb'
 };
 
 function isConfigured() {
@@ -22,57 +26,39 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function bindDownloadButtons(setupUrl, portableUrl, releasesUrl) {
-  document.querySelectorAll('[data-dl="setup"]').forEach((el) => {
-    el.setAttribute('href', setupUrl);
-    if (isConfigured()) {
-      el.setAttribute('download', gh.setupFilename);
-    } else {
-      el.addEventListener('click', openConfigModal);
-    }
-  });
-  document.querySelectorAll('[data-dl="portable"]').forEach((el) => {
-    el.setAttribute('href', portableUrl);
-    if (isConfigured()) {
-      el.setAttribute('download', gh.portableFilename);
-    } else {
-      el.addEventListener('click', openConfigModal);
-    }
-  });
-  document.querySelectorAll('[data-dl="releases"]').forEach((el) => {
-    el.setAttribute('href', releasesUrl);
-    if (!isConfigured()) {
-      el.addEventListener('click', openConfigModal);
+function bindDownloadTarget(key, url, filename) {
+  document.querySelectorAll(`[data-dl="${key}"]`).forEach((el) => {
+    el.setAttribute('href', url);
+    if (isConfigured() && filename) {
+      el.setAttribute('download', filename);
     }
   });
 }
 
-function openConfigModal(e) {
-  if (isConfigured()) return;
-  e.preventDefault();
-  const modal = document.getElementById('ghConfigModal');
-  if (modal) modal.classList.remove('hidden');
+function bindAllDownloads(urls, releasesUrl) {
+  bindDownloadTarget('setup', urls.setup, gh.setupFilename);
+  bindDownloadTarget('portable', urls.portable, gh.portableFilename);
+  bindDownloadTarget('mac-arm64', urls.macArm, gh.macArmFilename);
+  bindDownloadTarget('mac-x64', urls.macX64, gh.macX64Filename);
+  bindDownloadTarget('linux-appimage', urls.linuxAppImage, gh.linuxAppImageFilename);
+  bindDownloadTarget('linux-deb', urls.linuxDeb, gh.linuxDebFilename);
+  bindDownloadTarget('releases', releasesUrl, null);
 }
 
 async function hydrateGitHubRelease() {
   const statusEl = document.getElementById('ghReleaseStatus');
-  const setupSizeEl = document.getElementById('setupSizeLabel');
-  const portableSizeEl = document.getElementById('portableSizeLabel');
   const verBadgeEl = document.getElementById('releaseVersionBadge');
-
-  if (!isConfigured()) {
-    bindDownloadButtons('#downloads', '#downloads', '#downloads');
-    if (statusEl) {
-      statusEl.innerHTML = 'GitHub repository not linked yet — set <code>owner</code> &amp; <code>repo</code> in <code>website/public/config.js</code> to activate live GitHub downloads.';
-    }
-    return;
-  }
-
-  let setupUrl = getLatestDownloadUrl(gh.setupFilename);
-  let portableUrl = getLatestDownloadUrl(gh.portableFilename);
   const releasesUrl = getReleasesPageUrl();
 
-  bindDownloadButtons(setupUrl, portableUrl, releasesUrl);
+  const urls = {
+    setup: getLatestDownloadUrl(gh.setupFilename),
+    portable: getLatestDownloadUrl(gh.portableFilename),
+    macArm: getLatestDownloadUrl(gh.macArmFilename),
+    macX64: getLatestDownloadUrl(gh.macX64Filename),
+    linuxAppImage: getLatestDownloadUrl(gh.linuxAppImageFilename),
+    linuxDeb: getLatestDownloadUrl(gh.linuxDebFilename)
+  };
+  bindAllDownloads(urls, releasesUrl);
 
   if (statusEl) {
     statusEl.innerHTML = `Connected to GitHub: <a href="${releasesUrl}" target="_blank" rel="noopener"><strong>${gh.owner}/${gh.repo}</strong></a> (checking latest release...)`;
@@ -84,25 +70,41 @@ async function hydrateGitHubRelease() {
     const release = await resp.json();
 
     const assets = Array.isArray(release.assets) ? release.assets : [];
-    const setupAsset = assets.find((a) => a.name.toLowerCase() === gh.setupFilename.toLowerCase()) ||
-      assets.find((a) => /setup.*\.exe$/i.test(a.name));
-    const portableAsset = assets.find((a) => a.name.toLowerCase() === gh.portableFilename.toLowerCase()) ||
-      assets.find((a) => /\.exe$/i.test(a.name) && !/setup/i.test(a.name));
+    const findAsset = (exactName, regex) =>
+      assets.find((a) => a.name.toLowerCase() === String(exactName || '').toLowerCase()) ||
+      assets.find((a) => regex.test(a.name));
 
-    if (setupAsset?.browser_download_url) setupUrl = setupAsset.browser_download_url;
-    if (portableAsset?.browser_download_url) portableUrl = portableAsset.browser_download_url;
+    const setupAsset = findAsset(gh.setupFilename, /setup.*\.exe$/i);
+    const portableAsset = findAsset(gh.portableFilename, /\.exe$/i);
+    const macArmAsset = findAsset(gh.macArmFilename, /arm64\.dmg$/i);
+    const macX64Asset = findAsset(gh.macX64Filename, /(x64|x86_64)\.dmg$/i);
+    const linuxAppAsset = findAsset(gh.linuxAppImageFilename, /\.AppImage$/i);
+    const linuxDebAsset = findAsset(gh.linuxDebFilename, /\.deb$/i);
 
-    bindDownloadButtons(setupUrl, portableUrl, release.html_url || releasesUrl);
+    if (setupAsset?.browser_download_url) urls.setup = setupAsset.browser_download_url;
+    if (portableAsset?.browser_download_url) urls.portable = portableAsset.browser_download_url;
+    if (macArmAsset?.browser_download_url) urls.macArm = macArmAsset.browser_download_url;
+    if (macX64Asset?.browser_download_url) urls.macX64 = macX64Asset.browser_download_url;
+    if (linuxAppAsset?.browser_download_url) urls.linuxAppImage = linuxAppAsset.browser_download_url;
+    if (linuxDebAsset?.browser_download_url) urls.linuxDeb = linuxDebAsset.browser_download_url;
+
+    bindAllDownloads(urls, release.html_url || releasesUrl);
 
     if (verBadgeEl && release.tag_name) {
-      verBadgeEl.textContent = `Latest: ${release.tag_name}`;
+      verBadgeEl.textContent = `Latest: ${release.tag_name} · Win / macOS / Linux`;
     }
-    if (setupSizeEl && setupAsset?.size) {
-      setupSizeEl.textContent = `${gh.setupFilename} · ${formatBytes(setupAsset.size)}`;
-    }
-    if (portableSizeEl && portableAsset?.size) {
-      portableSizeEl.textContent = `${gh.portableFilename} · ${formatBytes(portableAsset.size)}`;
-    }
+    const setSizeText = (elId, fallbackName, asset) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = asset?.size
+        ? `${asset.name} · ${formatBytes(asset.size)}`
+        : `${fallbackName} · Direct GitHub Download`;
+    };
+    setSizeText('setupSizeLabel', gh.setupFilename, setupAsset);
+    setSizeText('portableSizeLabel', gh.portableFilename, portableAsset);
+    setSizeText('macSizeLabel', 'VelaSpool-Mac (arm64 & x64)', macArmAsset || macX64Asset);
+    setSizeText('linuxSizeLabel', 'VelaSpool-Linux (AppImage & .deb)', linuxAppAsset || linuxDebAsset);
+
     if (statusEl) {
       statusEl.innerHTML = `Serving latest GitHub Release <strong>${release.tag_name || ''}</strong> from <a href="${release.html_url || releasesUrl}" target="_blank" rel="noopener">${gh.owner}/${gh.repo}</a>.`;
     }

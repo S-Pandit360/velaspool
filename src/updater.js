@@ -4,6 +4,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const { pipeline } = require('stream/promises');
 const { Readable } = require('stream');
+const config = require('./config');
 const pkg = require('../package.json');
 const { db } = require('./db');
 const { stopTunnel } = require('./tunnelManager');
@@ -17,7 +18,9 @@ let onExitForUpdate = null;
 
 const state = {
   currentVersion: CURRENT_VERSION,
-  status: 'idle', // idle | checking | available | up_to_date | downloading | ready | installing | error
+  platform: process.platform,
+  arch: process.arch,
+  status: 'idle',
   updateAvailable: false,
   latestVersion: null,
   releaseUrl: `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`,
@@ -30,7 +33,7 @@ const state = {
   downloadedFilePath: null,
   lastCheckedAt: null,
   error: null,
-  isPortable: Boolean(process.env.PORTABLE_EXECUTABLE_FILE),
+  isPortable: Boolean(process.env.PORTABLE_EXECUTABLE_FILE || process.env.APPIMAGE),
   isPackaged: false
 };
 
@@ -57,6 +60,37 @@ function isNewerVersion(latest, current) {
 
 function pickReleaseAsset(assets) {
   if (!Array.isArray(assets) || !assets.length) return null;
+
+  if (config.IS_MAC) {
+    const archTag = process.arch === 'arm64' ? 'arm64' : 'x64';
+    return (
+      assets.find((a) => new RegExp(`mac.*${archTag}.*\\.zip$`, 'i').test(a.name)) ||
+      assets.find((a) => new RegExp(`mac.*${archTag}.*\\.dmg$`, 'i').test(a.name)) ||
+      assets.find((a) => /\.zip$/i.test(a.name) && /mac|darwin/i.test(a.name)) ||
+      assets.find((a) => /\.dmg$/i.test(a.name)) ||
+      null
+    );
+  }
+
+  if (config.IS_LINUX) {
+    const isArm = process.arch === 'arm64';
+    const archRegex = isArm ? /arm64|aarch64/i : /x86_64|amd64|x64/i;
+    if (process.env.APPIMAGE) {
+      return (
+        assets.find((a) => /\.AppImage$/i.test(a.name) && archRegex.test(a.name)) ||
+        assets.find((a) => /\.AppImage$/i.test(a.name)) ||
+        null
+      );
+    }
+    return (
+      assets.find((a) => /\.deb$/i.test(a.name) && archRegex.test(a.name)) ||
+      assets.find((a) => /\.AppImage$/i.test(a.name) && archRegex.test(a.name)) ||
+      assets.find((a) => /\.(AppImage|deb)$/i.test(a.name)) ||
+      null
+    );
+  }
+
+  // Windows
   if (state.isPortable) {
     return (
       assets.find((a) => a.name.toLowerCase() === 'velaspool.exe') ||
@@ -110,14 +144,12 @@ async function checkForUpdates(manual = false) {
       state.assetName = asset.name;
       state.assetUrl = asset.browser_download_url;
       state.assetSize = Number(asset.size || 0);
-      if (state.status !== 'ready') {
-        state.status = 'available';
-      }
+      state.status = 'available';
     } else {
       state.updateAvailable = false;
       state.assetName = asset?.name || null;
       state.assetUrl = asset?.browser_download_url || null;
-      state.assetSize = Number(asset?.size || 0);
+      state.assetSize = Number(asset.size || 0);
       state.status = 'up_to_date';
     }
   } catch (err) {
@@ -146,7 +178,7 @@ async function downloadAndInstallUpdate() {
   }
 
   if (!state.isPackaged) {
-    throw new Error('Auto-install only runs in the packaged VelaSpool.exe / installed app (not npm dev mode).');
+    throw new Error('Auto-install only runs in the packaged desktop application (not npm dev mode).');
   }
 
   state.status = 'downloading';
@@ -217,6 +249,76 @@ async function downloadAndInstallUpdate() {
 }
 
 function launchUpdaterAndExit(downloadedPath) {
+  stopTunnel();
+  try { db.close(); } catch {}
+
+  if (config.IS_MAC) {
+    const shEsc = (s) => String(s || '').replace(/'/g, "'\\''");
+    let shScript;
+    if (downloadedPath.toLowerCase().endsWith('.zip')) {
+      // process.execPath on macOS is .../VelaSpool.app/Contents/MacOS/VelaSpool
+      const appBundle = path.resolve(process.execPath, '..', '..', '..');
+      const extractDir = `${downloadedPath}-extract`;
+      shScript = `
+        sleep 2
+        rm -rf '${shEsc(extractDir)}'
+        mkdir -p '${shEsc(extractDir)}'
+        ditto -xk '${shEsc(downloadedPath)}' '${shEsc(extractDir)}'
+        NEW_APP=$(find '${shEsc(extractDir)}' -maxdepth 2 -name '*.app' | head -n 1)
+        if [ -n "$NEW_APP" ]; then
+          rm -rf '${shEsc(appBundle)}'
+          mv "$NEW_APP" '${shEsc(appBundle)}'
+        fi
+        rm -rf '${shEsc(extractDir)}' '${shEsc(downloadedPath)}'
+        open '${shEsc(appBundle)}'
+      `;
+    } else {
+      shScript = `sleep 1; open '${shEsc(downloadedPath)}'`;
+    }
+
+    setTimeout(() => {
+      const child = spawn('sh', ['-c', shScript], { detached: true, stdio: 'ignore' });
+      child.unref();
+      if (typeof onExitForUpdate === 'function') onExitForUpdate();
+      else process.exit(0);
+    }, 300);
+    return;
+  }
+
+  if (config.IS_LINUX) {
+    const shEsc = (s) => String(s || '').replace(/'/g, "'\\''");
+    const appImageTarget = process.env.APPIMAGE || '';
+    let shScript;
+    if (appImageTarget && downloadedPath.toLowerCase().endsWith('.appimage')) {
+      shScript = `
+        sleep 2
+        chmod +x '${shEsc(downloadedPath)}'
+        mv -f '${shEsc(downloadedPath)}' '${shEsc(appImageTarget)}'
+        '${shEsc(appImageTarget)}' >/dev/null 2>&1 &
+      `;
+    } else if (downloadedPath.toLowerCase().endsWith('.deb')) {
+      shScript = `
+        sleep 1
+        if command -v pkexec >/dev/null 2>&1; then
+          pkexec dpkg -i '${shEsc(downloadedPath)}' || pkexec apt-get install -f -y
+        else
+          xdg-open '${shEsc(downloadedPath)}'
+        fi
+      `;
+    } else {
+      shScript = `chmod +x '${shEsc(downloadedPath)}'; xdg-open '${shEsc(path.dirname(downloadedPath))}'`;
+    }
+
+    setTimeout(() => {
+      const child = spawn('sh', ['-c', shScript], { detached: true, stdio: 'ignore' });
+      child.unref();
+      if (typeof onExitForUpdate === 'function') onExitForUpdate();
+      else process.exit(0);
+    }, 300);
+    return;
+  }
+
+  // Windows
   const esc = (p) => String(p || '').replace(/'/g, "''");
   const portableTarget = process.env.PORTABLE_EXECUTABLE_FILE || '';
   let psScript;
@@ -237,7 +339,6 @@ function launchUpdaterAndExit(downloadedPath) {
       Start-Process -FilePath $dst
     `;
   } else {
-    // Installed via NSIS: run silent upgrade (/S reuses existing InstallLocation from Registry) then relaunch
     const installedExe = process.execPath;
     psScript = `
       Start-Sleep -Milliseconds 1800
@@ -249,9 +350,6 @@ function launchUpdaterAndExit(downloadedPath) {
       }
     `;
   }
-
-  stopTunnel();
-  try { db.close(); } catch {}
 
   setTimeout(() => {
     const child = spawn(

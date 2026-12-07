@@ -1,18 +1,24 @@
 {
   "name": "velaspool",
-  "version": "1.0.1",
-  "description": "VelaSpool — Unified Bidirectional Remote Printing Desktop App (Host & Client) with Firebase Google Sign-In, Auto Printer Capability Detection, and Virtual Windows Printer.",
+  "version": "1.1.0",
+  "description": "VelaSpool — Unified Bidirectional Remote Printing Desktop App (Windows, macOS & Linux) with Gmail Sync, Auto Printer Capability Detection, and Virtual Printer.",
   "main": "desktop/main.js",
   "scripts": {
     "start": "node src/server.js",
     "desktop": "electron desktop/main.js",
     "dev": "node --watch src/server.js",
-    "build:exe": "electron-builder --win nsis portable"
+    "build:exe": "electron-builder --win nsis portable",
+    "build:win": "electron-builder --win nsis portable",
+    "build:mac": "electron-builder --mac dmg zip",
+    "build:linux": "electron-builder --linux AppImage deb"
   },
   "keywords": [
     "velaspool",
     "remote-printing",
     "windows",
+    "macos",
+    "linux",
+    "cups",
     "virtual-printer",
     "firebase-auth",
     "cloudflare-tunnel",
@@ -51,18 +57,18 @@
       "node_modules/pdf-to-printer/dist/SumatraPDF-settings.txt",
       "assets/**/*"
     ],
-    "extraResources": [
-      {
-        "from": "bin/cloudflared.exe",
-        "to": "bin/cloudflared.exe"
-      },
-      {
-        "from": "bin/ngrok.exe",
-        "to": "bin/ngrok.exe"
-      }
-    ],
     "win": {
       "icon": "assets/velaspool.ico",
+      "extraResources": [
+        {
+          "from": "bin/cloudflared.exe",
+          "to": "bin/cloudflared.exe"
+        },
+        {
+          "from": "bin/ngrok.exe",
+          "to": "bin/ngrok.exe"
+        }
+      ],
       "target": [
         {
           "target": "nsis",
@@ -89,6 +95,48 @@
     },
     "portable": {
       "artifactName": "VelaSpool.exe"
+    },
+    "mac": {
+      "icon": "assets/logo.png",
+      "category": "public.app-category.utilities",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "VelaSpool-Mac-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "assets/logo.png",
+      "category": "Utility",
+      "maintainer": "VelaSpool <support@velaspool.app>",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "VelaSpool-Linux-${arch}.${ext}"
     }
   }
 }

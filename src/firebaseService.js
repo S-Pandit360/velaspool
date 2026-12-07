@@ -190,7 +190,7 @@ async function buildCurrentDevicePayload() {
     lanUrlsJson: JSON.stringify(settings.host_mode_enabled ? (tunnel.lanUrls || []) : []),
     printersJson: JSON.stringify(sharedPrinters),
     printerCount: sharedPrinters.length,
-    platform: 'win32',
+    platform: process.platform,
     updatedAt: new Date().toISOString()
   };
 }

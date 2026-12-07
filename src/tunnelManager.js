@@ -1,4 +1,5 @@
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
+const { promisify } = require('util');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -6,10 +7,13 @@ const QRCode = require('qrcode');
 const config = require('./config');
 const { getSetting } = require('./db');
 
+const execFileAsync = promisify(execFile);
+
 let child = null;
 let restartTimer = null;
 let stopped = false;
 let onUrlChangeCallback = null;
+let downloadingBinPromise = null;
 
 const state = {
   enabled: Boolean(config.ENABLE_TUNNEL),
@@ -35,27 +39,100 @@ function getLanUrls() {
   return urls;
 }
 
+function getManagedCloudflaredPath() {
+  const binDir = path.join(config.DATA_DIR, 'bin');
+  return path.join(binDir, config.IS_WIN ? 'cloudflared.exe' : 'cloudflared');
+}
+
 function resolveCloudflaredPath() {
+  const binName = config.IS_WIN ? 'cloudflared.exe' : 'cloudflared';
   const candidates = [
-    process.resourcesPath ? path.join(process.resourcesPath, 'bin', 'cloudflared.exe') : '',
-    path.join(config.ROOT_DIR, 'bin', 'cloudflared.exe'),
-    config.CLOUDFLARED_PATH,
-    'C:\\Program Files (x86)\\cloudflared\\cloudflared.exe',
-    'C:\\Program Files\\cloudflared\\cloudflared.exe'
+    process.resourcesPath ? path.join(process.resourcesPath, 'bin', binName) : '',
+    path.join(config.ROOT_DIR, 'bin', binName),
+    getManagedCloudflaredPath(),
+    config.CLOUDFLARED_PATH
   ];
+  if (config.IS_WIN) {
+    candidates.push(
+      'C:\\Program Files (x86)\\cloudflared\\cloudflared.exe',
+      'C:\\Program Files\\cloudflared\\cloudflared.exe'
+    );
+  } else {
+    candidates.push(
+      '/opt/homebrew/bin/cloudflared',
+      '/usr/local/bin/cloudflared',
+      '/usr/bin/cloudflared'
+    );
+  }
   for (const p of candidates) {
     if (p && fs.existsSync(p)) return p;
   }
-  return 'cloudflared';
+  return null;
+}
+
+async function ensureCloudflaredBinary() {
+  const existing = resolveCloudflaredPath();
+  if (existing) return existing;
+
+  // Check if cloudflared is already in PATH
+  try {
+    await execFileAsync(config.IS_WIN ? 'where' : 'which', ['cloudflared'], { timeout: 3000 });
+    return 'cloudflared';
+  } catch {}
+
+  if (config.IS_WIN) return 'cloudflared';
+
+  if (downloadingBinPromise) return downloadingBinPromise;
+
+  downloadingBinPromise = (async () => {
+    const dest = getManagedCloudflaredPath();
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    const arch = process.arch === 'arm64' ? 'arm64' : 'amd64';
+
+    if (config.IS_MAC) {
+      const url = `https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-${arch}.tgz`;
+      const tgzPath = dest + '.tgz';
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`Failed to download cloudflared (${resp.status})`);
+      const buf = Buffer.from(await resp.arrayBuffer());
+      fs.writeFileSync(tgzPath, buf);
+      await execFileAsync('tar', ['-xzf', tgzPath, '-C', path.dirname(dest)]);
+      try { fs.unlinkSync(tgzPath); } catch {}
+      fs.chmodSync(dest, 0o755);
+      return dest;
+    }
+
+    // Linux
+    const url = `https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-${arch}`;
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`Failed to download cloudflared (${resp.status})`);
+    const buf = Buffer.from(await resp.arrayBuffer());
+    fs.writeFileSync(dest, buf);
+    fs.chmodSync(dest, 0o755);
+    return dest;
+  })();
+
+  try {
+    return await downloadingBinPromise;
+  } finally {
+    downloadingBinPromise = null;
+  }
 }
 
 function resolveNgrokPath() {
+  const binName = config.IS_WIN ? 'ngrok.exe' : 'ngrok';
   const candidates = [
-    process.resourcesPath ? path.join(process.resourcesPath, 'bin', 'ngrok.exe') : '',
-    path.join(config.ROOT_DIR, 'bin', 'ngrok.exe'),
-    path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WindowsApps', 'ngrok.exe'),
-    'C:\\Program Files\\ngrok\\ngrok.exe'
+    process.resourcesPath ? path.join(process.resourcesPath, 'bin', binName) : '',
+    path.join(config.ROOT_DIR, 'bin', binName)
   ];
+  if (config.IS_WIN) {
+    candidates.push(
+      path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WindowsApps', 'ngrok.exe'),
+      'C:\\Program Files\\ngrok\\ngrok.exe'
+    );
+  } else {
+    candidates.push('/opt/homebrew/bin/ngrok', '/usr/local/bin/ngrok', '/usr/bin/ngrok');
+  }
   for (const p of candidates) {
     if (p && fs.existsSync(p)) return p;
   }
@@ -130,7 +207,7 @@ function cleanNgrokToken(raw) {
   return parts[parts.length - 1] || '';
 }
 
-function startTunnel() {
+async function startTunnel() {
   if (!config.ENABLE_TUNNEL) return;
   if (getSetting('host_mode_enabled', 'true') !== 'true') return;
   stopped = false;
@@ -148,23 +225,32 @@ function startTunnel() {
   let binPath;
   let args;
 
-  if (provider === 'ngrok_static' && ngrokToken && ngrokDomain) {
-    state.isStatic = true;
-    binPath = resolveNgrokPath();
-    args = [
-      'http',
-      `--domain=${ngrokDomain}`,
-      `--authtoken=${ngrokToken}`,
-      `http://127.0.0.1:${config.PORT}`,
-      '--log=stdout',
-      '--log-format=json'
-    ];
-  } else {
-    state.provider = 'cloudflare_quick';
-    state.isStatic = false;
-    binPath = resolveCloudflaredPath();
-    args = ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${config.PORT}`];
+  try {
+    if (provider === 'ngrok_static' && ngrokToken && ngrokDomain) {
+      state.isStatic = true;
+      binPath = resolveNgrokPath();
+      args = [
+        'http',
+        `--domain=${ngrokDomain}`,
+        `--authtoken=${ngrokToken}`,
+        `http://127.0.0.1:${config.PORT}`,
+        '--log=stdout',
+        '--log-format=json'
+      ];
+    } else {
+      state.provider = 'cloudflare_quick';
+      state.isStatic = false;
+      binPath = await ensureCloudflaredBinary();
+      args = ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${config.PORT}`];
+    }
+  } catch (err) {
+    state.running = false;
+    state.lastError = err.message || 'Could not locate tunnel binary';
+    scheduleRestart();
+    return;
   }
+
+  if (stopped || child) return;
 
   try {
     child = spawn(binPath, args, {
@@ -238,7 +324,7 @@ function getTunnelState() {
   return {
     ...state,
     lanUrls: getLanUrls(),
-    localUrl: `http://127.0.0.1:${config.PORT}`
+    localUrl: `http://localhost:${config.PORT}`
   };
 }
 

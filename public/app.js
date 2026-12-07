@@ -620,7 +620,7 @@ async function handleInstallVirtualPrinter() {
   try {
     const res = await api('/api/local/virtual-printer/install', { method: 'POST' });
     renderVirtualPrinter(res.virtualPrinter);
-    alert('VelaSpool Remote Printer installed! You can now print from Word, Excel, Photoshop, or Chrome.');
+    alert(`Virtual Printer ready (${res.virtualPrinter.printerName})! You can now print from Word, Excel, Photoshop, LibreOffice, Preview, or Chrome.`);
   } catch (err) {
     alert('Virtual Printer install failed: ' + err.message);
   }
@@ -628,7 +628,7 @@ async function handleInstallVirtualPrinter() {
 $('installVpBtn').addEventListener('click', handleInstallVirtualPrinter);
 $('topVirtualPrinterBtn').addEventListener('click', () => {
   if (appState?.virtualPrinter?.installed) {
-    alert('VelaSpool Remote Printer is already installed in Windows! Select it in Word, Excel, Photoshop, or Chrome.');
+    alert(`Virtual Printer ready (${appState.virtualPrinter.printerName})! Select it from your app's Print dialog.`);
   } else {
     handleInstallVirtualPrinter();
   }
@@ -783,7 +783,9 @@ function renderUpdateState(upd) {
   const statusMsg = $('updateStatusMsg');
   const installBtn = $('installUpdateBtn');
 
-  const modeLabel = upd.isPortable ? 'Portable EXE' : (upd.isPackaged ? 'Windows Installer' : 'Dev Mode');
+  const modeLabel = upd.isPortable
+    ? (upd.platform === 'linux' ? 'Linux AppImage' : 'Portable EXE')
+    : (upd.isPackaged ? (upd.platform === 'darwin' ? 'macOS App' : upd.platform === 'linux' ? 'Linux Package' : 'Windows Installer') : 'Dev Mode');
   if (summary) {
     summary.textContent = `Current Version: v${upd.currentVersion} (${modeLabel})${upd.latestVersion ? ` · Latest on GitHub: v${upd.latestVersion}` : ''}`;
   }

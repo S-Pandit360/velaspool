@@ -67,19 +67,19 @@
         <li>On PC 2, go to the <strong>Remote Print</strong> tab, click your printer on PC 1, drop a PDF/Word/Excel/Image file, and click <strong>Send to Remote Printer</strong>.</li>
       </ol>
 
-      <h2 id="virtual-printer">3. Print From Word, Excel, Photoshop &amp; Chrome</h2>
+      <h2 id="virtual-printer">3. Print From Any App (Windows, macOS &amp; Linux)</h2>
       <div class="showcase-img" style="margin:14px 0;">
         <img src="/images/workflow-showcase.jpg" alt="Printing from desktop applications through VelaSpool Remote Printer" />
       </div>
       <ol class="list">
-        <li>On your Client PC, open VelaSpool and click <strong>Install Virtual Printer</strong> (accept the Windows UAC prompt once).</li>
-        <li>This registers <strong>VelaSpool Remote Printer</strong> in Windows Control Panel &rarr; Devices and Printers.</li>
-        <li>Open <strong>Microsoft Word, Excel, Photoshop, Chrome, or Adobe Reader</strong>, press <code>Ctrl+P</code>, and select <strong>VelaSpool Remote Printer</strong>.</li>
-        <li>VelaSpool automatically intercepts the print job, brings up its target picker dialog, and lets you choose the remote PC, printer, copies, B&amp;W/Color, and 2-sided Duplex before streaming it to your Host PC.</li>
+        <li>Open VelaSpool on your Client computer and click <strong>Install Virtual Printer</strong>.</li>
+        <li><strong>Windows:</strong> Adds <code>VelaSpool Remote Printer</code> in Control Panel for Word, Excel, Photoshop, and Chrome.</li>
+        <li><strong>macOS:</strong> Installs <code>Print via VelaSpool</code> inside every Mac app's <strong>Print &rarr; PDF</strong> menu (no root password needed).</li>
+        <li><strong>Linux:</strong> Registers <code>VelaSpool-Remote-Printer</code> via a CUPS backend (LibreOffice, Firefox, GIMP, Okular, etc.).</li>
       </ol>
 
       <h2 id="autodetect">4. Auto Printer Detection</h2>
-      <p>VelaSpool inspects Windows printer drivers and PrintCapabilities XML automatically:</p>
+      <p>VelaSpool inspects Windows printer drivers / PrintCapabilities XML and macOS/Linux CUPS PPDs (<code>lpstat</code> &amp; <code>lpoptions</code>) automatically:</p>
       <ul class="list">
         <li><strong>Company / Brand:</strong> Brother, HP, Canon, Epson, Samsung, Xerox, Ricoh, Kyocera, Pantum, Lexmark, and more.</li>
         <li><strong>Model &amp; Connection:</strong> Extracts driver model and classifies USB, Wi-Fi / Network, Windows Shared, and Virtual printers.</li>
@@ -93,25 +93,14 @@
         <li><strong>In-App Wipe (Portable &amp; Installed):</strong> Open <strong>Settings &amp; Firebase &rarr; Uninstall &amp; Wipe All PC Data</strong> to wipe everything cleanly at any time.</li>
       </ul>
 
-      <h2 id="github-release">6. How to Host the <code>.exe</code> Files on GitHub Releases</h2>
+      <h2 id="github-release">6. Multi-OS Builds &amp; GitHub Releases (Windows, macOS &amp; Linux)</h2>
       <ol class="list">
-        <li>Create a public GitHub repository (e.g., <code>https://github.com/&lt;your-username&gt;/velaspool</code>).</li>
-        <li>Go to <strong>Releases &rarr; Draft a new release</strong> (e.g., tag <code>v1.0.0</code>).</li>
-        <li>Attach both files from <code>velaspool\dist\</code>:
-          <ul>
-            <li><code>VelaSpool-Setup.exe</code></li>
-            <li><code>VelaSpool.exe</code></li>
-          </ul>
+        <li>VelaSpool includes <code>.github/workflows/release.yml</code> to automatically compile installers for <strong>Windows, macOS (arm64 + x64), and Linux (AppImage + .deb)</strong> on GitHub Actions.</li>
+        <li>Simply push a version tag:
+          <pre><code>git tag v1.1.0
+git push origin v1.1.0</code></pre>
         </li>
-        <li>Click <strong>Publish release</strong>.</li>
-        <li>Open <code>velaspool\website\public\config.js</code> and set your GitHub username and repo name:
-          <pre><code>window.VELASPOOL_GITHUB = {
-  owner: 'YOUR_GITHUB_USERNAME',
-  repo: 'velaspool',
-  setupFilename: 'VelaSpool-Setup.exe',
-  portableFilename: 'VelaSpool.exe'
-};</code></pre>
-        </li>
+        <li>GitHub Actions builds all 3 platforms in parallel and attaches <code>VelaSpool-Setup.exe</code>, <code>VelaSpool.exe</code>, <code>VelaSpool-Mac-*.dmg/.zip</code>, <code>VelaSpool-Linux-x86_64.AppImage</code>, and <code>VelaSpool-Linux-amd64.deb</code> to the Release automatically.</li>
       </ol>
       <div class="callout">
         Once updated, this website automatically detects your latest GitHub Release tag, file sizes, and direct download URLs using GitHub Releases.

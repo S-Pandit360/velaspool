@@ -1,8 +1,12 @@
 const fs = require('fs');
 const path = require('path');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
 const { PDFDocument, StandardFonts, rgb, degrees } = require('pdf-lib');
 const config = require('./config');
 const { runPowerShell, escapePsString } = require('./spooler');
+
+const execFileAsync = promisify(execFile);
 
 const PAPER_DIMENSIONS = {
   A4: [595.28, 841.89],
@@ -103,7 +107,46 @@ async function convertTextToPdf(inputPath, outputPdfPath, paperSize) {
   return outputPdfPath;
 }
 
+async function convertViaLibreOffice(inputPath, outputPdfPath) {
+  const candidates = [
+    'soffice',
+    'libreoffice',
+    '/Applications/LibreOffice.app/Contents/MacOS/soffice',
+    'C:\\Program Files\\LibreOffice\\program\\soffice.exe'
+  ];
+
+  const outDir = path.dirname(outputPdfPath);
+  const expectedBase = path.basename(inputPath, path.extname(inputPath)) + '.pdf';
+  const generatedPath = path.join(outDir, expectedBase);
+
+  let lastErr = null;
+  for (const bin of candidates) {
+    try {
+      await execFileAsync(
+        bin,
+        ['--headless', '--convert-to', 'pdf', '--outdir', outDir, path.resolve(inputPath)],
+        { timeout: 60000, windowsHide: true }
+      );
+      if (fs.existsSync(generatedPath)) {
+        if (path.resolve(generatedPath) !== path.resolve(outputPdfPath)) {
+          fs.renameSync(generatedPath, outputPdfPath);
+        }
+        return outputPdfPath;
+      }
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw new Error(
+    `Failed to convert Office document to PDF. Install LibreOffice${config.IS_WIN ? ' or Microsoft Office' : ''} on the Host PC.` +
+    (lastErr ? ` (${lastErr.message})` : '')
+  );
+}
+
 async function convertWordToPdf(inputPath, outputPdfPath) {
+  if (!config.IS_WIN) {
+    return convertViaLibreOffice(inputPath, outputPdfPath);
+  }
   const inEsc = escapePsString(path.resolve(inputPath));
   const outEsc = escapePsString(path.resolve(outputPdfPath));
   const script = `
@@ -127,14 +170,19 @@ async function convertWordToPdf(inputPath, outputPdfPath) {
       }
     }
   `;
-  const result = await runPowerShell(script, 60000);
-  if (result !== 'ok' || !fs.existsSync(outputPdfPath)) {
-    throw new Error('Failed to convert Word document to PDF (Microsoft Word required on Host PC)');
-  }
-  return outputPdfPath;
+  try {
+    const result = await runPowerShell(script, 60000);
+    if (result === 'ok' && fs.existsSync(outputPdfPath)) {
+      return outputPdfPath;
+    }
+  } catch {}
+  return convertViaLibreOffice(inputPath, outputPdfPath);
 }
 
 async function convertExcelToPdf(inputPath, outputPdfPath) {
+  if (!config.IS_WIN) {
+    return convertViaLibreOffice(inputPath, outputPdfPath);
+  }
   const inEsc = escapePsString(path.resolve(inputPath));
   const outEsc = escapePsString(path.resolve(outputPdfPath));
   const script = `
@@ -158,11 +206,13 @@ async function convertExcelToPdf(inputPath, outputPdfPath) {
       }
     }
   `;
-  const result = await runPowerShell(script, 60000);
-  if (result !== 'ok' || !fs.existsSync(outputPdfPath)) {
-    throw new Error('Failed to convert Excel workbook to PDF (Microsoft Excel required on Host PC)');
-  }
-  return outputPdfPath;
+  try {
+    const result = await runPowerShell(script, 60000);
+    if (result === 'ok' && fs.existsSync(outputPdfPath)) {
+      return outputPdfPath;
+    }
+  } catch {}
+  return convertViaLibreOffice(inputPath, outputPdfPath);
 }
 
 function getNupGrid(multiplePage, isLandscape) {

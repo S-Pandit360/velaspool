@@ -3,6 +3,10 @@ const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
 
+const IS_WIN = process.platform === 'win32';
+const IS_MAC = process.platform === 'darwin';
+const IS_LINUX = process.platform === 'linux';
+
 const ROOT_DIR = path.resolve(__dirname, '..');
 const RUNTIME_DIR = process.env.VELASPOOL_USER_DATA
   ? path.resolve(process.env.VELASPOOL_USER_DATA)
@@ -78,9 +82,27 @@ function loadBundledFirebaseConfig() {
   return null;
 }
 
-const VIRTUAL_PRINTER_NAME = 'VelaSpool Remote Printer';
-const VIRTUAL_SPOOL_DIR = 'C:\\ProgramData\\VelaSpool\\spool';
-const VIRTUAL_SPOOL_FILE = path.join(VIRTUAL_SPOOL_DIR, 'spool.pdf');
+function resolveVirtualSpoolPaths() {
+  if (IS_WIN) {
+    const dir = 'C:\\ProgramData\\VelaSpool\\spool';
+    return { dir, file: path.join(dir, 'spool.pdf') };
+  }
+  if (IS_LINUX) {
+    // Shared spool directory readable by user VelaSpool and writable by CUPS backend
+    const dir = '/tmp/velaspool-spool';
+    return { dir, file: path.join(dir, 'spool.pdf') };
+  }
+  // macOS: ~/Library/PDF Services script copies PDFs into DATA_DIR/spool
+  const dir = path.join(DATA_DIR, 'spool');
+  return { dir, file: path.join(dir, 'spool.pdf') };
+}
+
+const { dir: VIRTUAL_SPOOL_DIR, file: VIRTUAL_SPOOL_FILE } = resolveVirtualSpoolPaths();
+const VIRTUAL_PRINTER_NAME = IS_WIN
+  ? 'VelaSpool Remote Printer'
+  : IS_MAC
+    ? 'Print via VelaSpool'
+    : 'VelaSpool-Remote-Printer';
 
 const ALLOWED_EXTENSIONS = new Set([
   '.pdf',
@@ -103,6 +125,9 @@ const ALLOWED_SCALING = ['fit', 'shrink', 'noscale'];
 
 module.exports = {
   APP_NAME: 'VelaSpool',
+  IS_WIN,
+  IS_MAC,
+  IS_LINUX,
   ROOT_DIR,
   RUNTIME_DIR,
   DATA_DIR,
@@ -112,7 +137,7 @@ module.exports = {
   AUTH_SESSION_PATH: path.join(DATA_DIR, 'auth-session.json'),
   FIREBASE_CONFIG_PATH: path.join(DATA_DIR, 'firebase-config.json'),
   DEVICE_ID: getOrCreateDeviceId(),
-  DEFAULT_DEVICE_NAME: os.hostname() || 'Windows PC',
+  DEFAULT_DEVICE_NAME: os.hostname() || (IS_MAC ? 'Mac' : IS_LINUX ? 'Linux PC' : 'Windows PC'),
   SUMATRA_PDF_PATH: resolveSumatraPdfPath(),
   VIRTUAL_PRINTER_NAME,
   VIRTUAL_SPOOL_DIR,

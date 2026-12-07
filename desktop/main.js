@@ -20,14 +20,16 @@ const startHidden = process.argv.includes('--tray');
 
 function getAppIcon(forTray = false) {
   const candidates = [
-    path.join(__dirname, '..', 'assets', forTray ? 'logo.png' : 'velaspool.ico'),
+    path.join(__dirname, '..', 'assets', forTray || process.platform !== 'win32' ? 'logo.png' : 'velaspool.ico'),
     path.join(__dirname, '..', 'public', 'logo.png')
   ];
   for (const p of candidates) {
     if (fs.existsSync(p)) {
       const img = nativeImage.createFromPath(p);
       if (!img.isEmpty()) {
-        return forTray ? img.resize({ width: 20, height: 20 }) : img;
+        if (!forTray) return img;
+        const size = process.platform === 'darwin' ? 18 : 20;
+        return img.resize({ width: size, height: size });
       }
     }
   }
@@ -159,6 +161,14 @@ if (!gotLock) {
     setInterval(() => {
       if (tray) tray.setContextMenu(buildTrayMenu());
     }, 5000);
+  });
+
+  app.on('activate', () => {
+    showMainWindow();
+  });
+
+  app.on('window-all-closed', () => {
+    // Keep running in system tray / menu bar until Quit is clicked
   });
 
   app.on('before-quit', () => {

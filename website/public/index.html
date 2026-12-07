@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VelaSpool — Remote Printer Bridge for Windows (Same-Gmail Sync)</title>
-  <meta name="description" content="One free Windows app that works both ways like remote desktop for your printer. Sign in with the same Gmail on two PCs and print from Word, Excel, Photoshop, or VelaSpool directly." />
+  <title>VelaSpool — Cross-Platform Remote Printer Bridge (Windows, macOS &amp; Linux)</title>
+  <meta name="description" content="One free app for Windows, macOS, and Linux that works both ways like remote desktop for your printer. Sign in with the same Gmail on any PC or Mac and print from Word, Excel, Photoshop, LibreOffice, or VelaSpool directly." />
   <link rel="icon" type="image/png" href="/logo.png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -24,7 +24,7 @@
       </nav>
       <div style="display:flex;gap:8px;align-items:center;">
         <a href="/docs" class="btn">Full Docs</a>
-        <a data-dl="setup" href="#downloads" class="btn btn-primary">Download for Windows</a>
+        <a href="#downloads" class="btn btn-primary">Download Now</a>
       </div>
     </div>
   </header>
@@ -33,22 +33,25 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="pill"><span class="pulse-dot"></span>Windows 10 / 11 &middot; Gmail Uplink &middot; Zero-Trace Auto-Wipe</div>
+        <div class="pill"><span class="pulse-dot"></span>Windows &middot; macOS &middot; Linux &middot; Gmail Uplink &middot; Zero-Trace Auto-Wipe</div>
         <h1>Remote Desktop &mdash; Engineered for Your Printers.</h1>
         <p>
-          <strong>VelaSpool</strong> is a single Windows application that works both ways. Install it on the PC connected to your USB or Wi-Fi printer, sign in with the <strong>same Gmail account</strong> on any other PC, and print directly inside VelaSpool or from <strong>Word, Excel, Photoshop, and Chrome</strong>.
+          <strong>VelaSpool</strong> is a unified cross-platform desktop application for <strong>Windows, macOS, and Linux</strong> that works both ways. Run it on the computer connected to your USB or Wi-Fi printer, sign in with the <strong>same Gmail account</strong> on any other PC or Mac, and print directly inside VelaSpool or from <strong>Word, Excel, Photoshop, LibreOffice, and Chrome</strong>.
         </p>
         <div class="hero-actions">
           <a data-dl="setup" href="#downloads" class="btn btn-primary btn-lg">
-            Download Installer (VelaSpool-Setup.exe)
+            Windows (.exe)
           </a>
-          <a data-dl="portable" href="#downloads" class="btn btn-lg">
-            Portable (.exe)
+          <a data-dl="mac-arm64" href="#downloads" class="btn btn-lg">
+            macOS (.dmg)
           </a>
-          <a href="/docs" class="btn btn-lg">Read Documentation</a>
+          <a data-dl="linux-appimage" href="#downloads" class="btn btn-lg">
+            Linux (.AppImage)
+          </a>
+          <a href="/docs" class="btn btn-lg">Docs</a>
         </div>
         <div class="hero-meta">
-          Auto-detects Company, Model, Color/B&amp;W &amp; Duplex &middot; Downloads directly from GitHub Releases &middot; Auto-deletes printed files
+          Auto-detects Company, Model, Color/B&amp;W &amp; Duplex &middot; Windows Spooler + macOS/Linux CUPS &middot; Auto-deletes printed files
         </div>
       </div>
 
@@ -165,9 +168,9 @@
   <section id="downloads" class="section">
     <div class="wrap">
       <div class="section-head">
-        <span class="badge" id="releaseVersionBadge">Windows 10 / 11 (x64)</span>
+        <span class="badge" id="releaseVersionBadge">Windows &middot; macOS &middot; Linux</span>
         <h2 style="margin-top:10px;">Download VelaSpool from GitHub</h2>
-        <p>Both files contain the full Host + Client + Virtual Printer application. Choose the installer for everyday PCs or portable for quick use.</p>
+        <p>Every platform includes Host + Client + Virtual Printer + Built-in Auto-Updater in one app. Mix and match freely — e.g. print from a MacBook or Ubuntu laptop to a Windows printer PC.</p>
       </div>
 
       <div class="gh-status-bar">
@@ -178,26 +181,50 @@
       <div class="grid-2">
         <div class="dl-card featured">
           <div>
-            <span class="badge badge-green">Recommended</span>
-            <h3 style="margin:10px 0 6px;font-size:21px;">VelaSpool Windows Installer</h3>
+            <span class="badge badge-green">Windows 10 / 11 (x64)</span>
+            <h3 style="margin:10px 0 6px;font-size:21px;">VelaSpool for Windows</h3>
             <p class="dl-meta" id="setupSizeLabel">VelaSpool-Setup.exe</p>
+            <p class="dl-meta" id="portableSizeLabel" style="margin-top:-8px;">VelaSpool.exe (Portable)</p>
             <p style="color:var(--muted);font-size:14.5px;">
-              Installs VelaSpool with Start Menu &amp; Desktop shortcuts, faster launch, and a full Windows Control Panel uninstaller that removes 100% of files, printers, and app data on uninstall.
+              Installer includes Desktop/Start Menu shortcuts and clean Windows Apps Uninstaller. Portable runs standalone with in-app data wipe.
             </p>
           </div>
-          <a data-dl="setup" href="#downloads" class="btn btn-primary btn-lg">Download VelaSpool-Setup.exe</a>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a data-dl="setup" href="#downloads" class="btn btn-primary">Download Setup (.exe)</a>
+            <a data-dl="portable" href="#downloads" class="btn">Portable (.exe)</a>
+          </div>
         </div>
 
         <div class="dl-card">
           <div>
-            <span class="badge">No Install Wizard</span>
-            <h3 style="margin:10px 0 6px;font-size:21px;">VelaSpool Portable</h3>
-            <p class="dl-meta" id="portableSizeLabel">VelaSpool.exe</p>
+            <span class="badge badge-cyan">macOS (Apple Silicon &amp; Intel)</span>
+            <h3 style="margin:10px 0 6px;font-size:21px;">VelaSpool for macOS</h3>
+            <p class="dl-meta" id="macSizeLabel">VelaSpool-Mac (arm64 &amp; x64 .dmg)</p>
             <p style="color:var(--muted);font-size:14.5px;">
-              Single standalone executable for USB drives or temporary PCs. Includes an in-app <strong>Uninstall &amp; Wipe All PC Data</strong> button in Settings to clean everything when you finish.
+              Native CUPS printer sharing + macOS <code>PDF &rarr; Print via VelaSpool</code> integration in every Mac app's Print dialog.
             </p>
           </div>
-          <a data-dl="portable" href="#downloads" class="btn btn-lg">Download VelaSpool.exe (Portable)</a>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a data-dl="mac-arm64" href="#downloads" class="btn btn-primary">Apple Silicon (M1–M4 .dmg)</a>
+            <a data-dl="mac-x64" href="#downloads" class="btn">Intel Mac (.dmg)</a>
+          </div>
+        </div>
+
+        <div class="dl-card" style="grid-column: 1 / -1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;">
+            <div style="max-width:680px;">
+              <span class="badge">Linux (Ubuntu / Debian / Fedora / Arch)</span>
+              <h3 style="margin:10px 0 6px;font-size:21px;">VelaSpool for Linux (x64)</h3>
+              <p class="dl-meta" id="linuxSizeLabel">VelaSpool-Linux-x86_64.AppImage &amp; .deb</p>
+              <p style="color:var(--muted);font-size:14.5px;margin-bottom:0;">
+                Full CUPS printer auto-detection (<code>lpstat</code>/<code>lpoptions</code>), LibreOffice Office conversion, and 1-click CUPS Virtual Printer backend.
+              </p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a data-dl="linux-appimage" href="#downloads" class="btn btn-primary">Download .AppImage</a>
+              <a data-dl="linux-deb" href="#downloads" class="btn">Download .deb</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>

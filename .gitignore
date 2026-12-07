@@ -4,5 +4,4 @@ data/
 uploads/
 temp_pdfs/
 .env
-firebase-config.json
 website/.firebase/

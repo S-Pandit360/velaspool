@@ -1,10 +1,17 @@
 const fs = require('fs');
 const path = require('path');
-const { print: printPdf } = require('pdf-to-printer');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
 const config = require('./config');
 const { db, getSetting, logAudit } = require('./db');
 const { getPrinterStatus, getPrintJobs } = require('./spooler');
 const { preparePrintablePdf } = require('./converter');
+
+const execFileAsync = promisify(execFile);
+let printPdfWindows = null;
+if (config.IS_WIN) {
+  printPdfWindows = require('pdf-to-printer').print;
+}
 
 let isProcessing = false;
 let workerTimer = null;
@@ -173,34 +180,57 @@ async function executeJob(job) {
 
     const effectiveColorMode = printerState.supportsColor ? job.color_mode : 'bw';
     const effectiveDuplex = printerState.supportsDuplex ? job.duplex : 'none';
-    const duplexMap = {
-      none: 'simplex',
-      long_edge: 'duplexlong',
-      short_edge: 'duplexshort'
-    };
 
-    const printOptions = {
-      printer: printerName,
-      copies: Math.max(1, Number(job.copies) || 1),
-      monochrome: effectiveColorMode !== 'color',
-      paperSize: job.paper_size || 'A4',
-      orientation: job.orientation === 'landscape' ? 'landscape' : 'portrait',
-      side: duplexMap[effectiveDuplex] || 'simplex',
-      scale: ['fit', 'shrink', 'noscale'].includes(job.scaling) ? job.scaling : 'fit',
-      silent: true
-    };
-    if (config.SUMATRA_PDF_PATH) {
-      printOptions.sumatraPdfPath = config.SUMATRA_PDF_PATH;
-    }
-    if (job.paper_source && job.paper_source !== 'Auto Select') {
-      printOptions.bin = job.paper_source;
-    }
-    if (job.page_range && job.page_range.toLowerCase() !== 'all') {
-      printOptions.pages = job.page_range;
-    }
+    let result;
+    if (config.IS_WIN) {
+      const duplexMap = {
+        none: 'simplex',
+        long_edge: 'duplexlong',
+        short_edge: 'duplexshort'
+      };
+      const printOptions = {
+        printer: printerName,
+        copies: Math.max(1, Number(job.copies) || 1),
+        monochrome: effectiveColorMode !== 'color',
+        paperSize: job.paper_size || 'A4',
+        orientation: job.orientation === 'landscape' ? 'landscape' : 'portrait',
+        side: duplexMap[effectiveDuplex] || 'simplex',
+        scale: ['fit', 'shrink', 'noscale'].includes(job.scaling) ? job.scaling : 'fit',
+        silent: true
+      };
+      if (config.SUMATRA_PDF_PATH) {
+        printOptions.sumatraPdfPath = config.SUMATRA_PDF_PATH;
+      }
+      if (job.paper_source && job.paper_source !== 'Auto Select') {
+        printOptions.bin = job.paper_source;
+      }
+      if (job.page_range && job.page_range.toLowerCase() !== 'all') {
+        printOptions.pages = job.page_range;
+      }
 
-    const printPromise = printPdf(pdfPath, printOptions);
-    const result = await trackSpoolerUntilDone(job.id, printerName, baselineIds, printPromise);
+      const printPromise = printPdfWindows(pdfPath, printOptions);
+      result = await trackSpoolerUntilDone(job.id, printerName, baselineIds, printPromise);
+    } else {
+      const cupsDuplexMap = {
+        none: 'one-sided',
+        long_edge: 'two-sided-long-edge',
+        short_edge: 'two-sided-short-edge'
+      };
+      const lpArgs = [
+        '-d', printerName,
+        '-n', String(Math.max(1, Number(job.copies) || 1)),
+        '-o', `media=${job.paper_size || 'A4'}`,
+        '-o', `sides=${cupsDuplexMap[effectiveDuplex] || 'one-sided'}`
+      ];
+      if (job.orientation === 'landscape') lpArgs.push('-o', 'landscape');
+      if (job.scaling === 'fit' || job.scaling === 'shrink') lpArgs.push('-o', 'fit-to-page');
+      if (effectiveColorMode !== 'color') lpArgs.push('-o', 'ColorModel=Gray');
+      if (job.page_range && job.page_range.toLowerCase() !== 'all') lpArgs.push('-P', job.page_range);
+      lpArgs.push(pdfPath);
+
+      const lpPromise = execFileAsync('lp', lpArgs, { timeout: 30000 }).then(({ stdout }) => stdout);
+      result = await trackSpoolerUntilDone(job.id, printerName, baselineIds, lpPromise);
+    }
 
     const printedAt = new Date().toISOString();
     updateJobStatus(job.id, 'completed', {

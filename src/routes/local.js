@@ -1,6 +1,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const multer = require('multer');
 const config = require('../config');
@@ -540,51 +541,76 @@ router.post('/local/uninstall-all', async (req, res) => {
     stopTunnel();
     await cleanupProgramDataIfAny();
 
-    // Clear all local runtime data folders (only wipe RUNTIME_DIR if it's appData, otherwise wipe data/uploads/temp_pdfs)
     const isPackagedUserData = Boolean(process.env.VELASPOOL_USER_DATA);
-    const pathsToDelete = isPackagedUserData
-      ? [
-          config.RUNTIME_DIR,
-          path.join(process.env.LOCALAPPDATA || '', 'VelaSpool'),
-          path.join(process.env.LOCALAPPDATA || '', 'velaspool-updater'),
-          'C:\\ProgramData\\VelaSpool'
-        ]
-      : [
-          config.DATA_DIR,
-          config.UPLOADS_DIR,
-          config.TEMP_PDF_DIR,
-          'C:\\ProgramData\\VelaSpool'
-        ];
-
-    const portableExe = process.env.PORTABLE_EXECUTABLE_FILE || '';
-    const esc = (p) => String(p || '').replace(/'/g, "''");
-    const psDeletes = pathsToDelete
-      .filter(Boolean)
-      .map((p) => `Remove-Item -Path '${esc(p)}' -Recurse -Force -ErrorAction SilentlyContinue`)
-      .join('; ');
-    const exeDelete = deleteExe && portableExe && fs.existsSync(portableExe)
-      ? `; Remove-Item -Path '${esc(portableExe)}' -Force -ErrorAction SilentlyContinue`
-      : '';
-
-    const cleanupCmd = `Start-Sleep -Milliseconds 1500; Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'VelaSpool' -ErrorAction SilentlyContinue; ${psDeletes}${exeDelete}`;
-
     try { db.close(); } catch {}
 
     res.json({ ok: true, wiping: true });
 
-    setTimeout(() => {
-      const child = spawn(
-        'powershell.exe',
-        ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', cleanupCmd],
-        { detached: true, stdio: 'ignore', windowsHide: true }
-      );
-      child.unref();
+    if (config.IS_WIN) {
+      const pathsToDelete = isPackagedUserData
+        ? [
+            config.RUNTIME_DIR,
+            path.join(process.env.LOCALAPPDATA || '', 'VelaSpool'),
+            path.join(process.env.LOCALAPPDATA || '', 'velaspool-updater'),
+            'C:\\ProgramData\\VelaSpool'
+          ]
+        : [
+            config.DATA_DIR,
+            config.UPLOADS_DIR,
+            config.TEMP_PDF_DIR,
+            'C:\\ProgramData\\VelaSpool'
+          ];
 
-      if (typeof onAppUninstallExit === 'function') {
-        onAppUninstallExit();
-      } else {
-        process.exit(0);
-      }
+      const portableExe = process.env.PORTABLE_EXECUTABLE_FILE || '';
+      const esc = (p) => String(p || '').replace(/'/g, "''");
+      const psDeletes = pathsToDelete
+        .filter(Boolean)
+        .map((p) => `Remove-Item -Path '${esc(p)}' -Recurse -Force -ErrorAction SilentlyContinue`)
+        .join('; ');
+      const exeDelete = deleteExe && portableExe && fs.existsSync(portableExe)
+        ? `; Remove-Item -Path '${esc(portableExe)}' -Force -ErrorAction SilentlyContinue`
+        : '';
+
+      const cleanupCmd = `Start-Sleep -Milliseconds 1500; Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'VelaSpool' -ErrorAction SilentlyContinue; ${psDeletes}${exeDelete}`;
+
+      setTimeout(() => {
+        const child = spawn(
+          'powershell.exe',
+          ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', cleanupCmd],
+          { detached: true, stdio: 'ignore', windowsHide: true }
+        );
+        child.unref();
+        if (typeof onAppUninstallExit === 'function') onAppUninstallExit();
+        else process.exit(0);
+      }, 250);
+      return;
+    }
+
+    // macOS & Linux clean wipe
+    const shEsc = (s) => String(s || '').replace(/'/g, "'\\''");
+    const home = os.homedir();
+    const posixPaths = isPackagedUserData
+      ? [
+          config.RUNTIME_DIR,
+          config.VIRTUAL_SPOOL_DIR,
+          path.join(home, '.cache', 'VelaSpool'),
+          path.join(home, '.cache', 'velaspool-updater'),
+          path.join(home, 'Library', 'Caches', 'com.velaspool.app'),
+          path.join(home, 'Library', 'Caches', 'VelaSpool')
+        ]
+      : [config.DATA_DIR, config.UPLOADS_DIR, config.TEMP_PDF_DIR, config.VIRTUAL_SPOOL_DIR];
+
+    const appImageFile = process.env.APPIMAGE || '';
+    const extraDelete = deleteExe && appImageFile && fs.existsSync(appImageFile)
+      ? `; rm -f '${shEsc(appImageFile)}'`
+      : '';
+    const rmCmd = `sleep 1.5; ${posixPaths.map((p) => `rm -rf '${shEsc(p)}'`).join('; ')}${extraDelete}`;
+
+    setTimeout(() => {
+      const child = spawn('sh', ['-c', rmCmd], { detached: true, stdio: 'ignore' });
+      child.unref();
+      if (typeof onAppUninstallExit === 'function') onAppUninstallExit();
+      else process.exit(0);
     }, 250);
   } catch (err) {
     res.status(500).json({ error: err.message || 'Cleanup failed' });
