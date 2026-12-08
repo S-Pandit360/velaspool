@@ -2,47 +2,47 @@
   <rect width="960" height="320" rx="20" fill="#050A18" stroke="#1E3A5F" stroke-width="2"/>
   <path d="M0 80 H960 M0 160 H960 M0 240 H960 M240 0 V320 M480 0 V320 M720 0 V320" stroke="#0F203D" stroke-width="1"/>
 
-  <!-- Box 1: Remote PC -->
+  <!-- Box 1: Remote Device -->
   <rect x="28" y="48" width="240" height="224" rx="14" fill="#0B1327" stroke="#6366F1" stroke-width="1.8"/>
   <rect x="28" y="48" width="240" height="40" rx="14" fill="#172047"/>
-  <text x="148" y="73" text-anchor="middle" font-family="Consolas, Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#A5B4FC">01 // REMOTE PC (CLIENT)</text>
-  <text x="148" y="114" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#F8FAFC">Print from Any App or VelaSpool</text>
+  <text x="148" y="73" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#A5B4FC">01 · YOUR DEVICE</text>
+  <text x="148" y="114" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#F8FAFC">Print From Any App or VelaSpool</text>
   <rect x="48" y="132" width="200" height="34" rx="8" fill="#111C38" stroke="#1E293B"/>
-  <text x="148" y="154" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#CBD5E1">Word · Excel · Photoshop · Chrome</text>
+  <text x="148" y="154" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#CBD5E1">Word · Excel · Photoshop · Browser</text>
   <rect x="48" y="176" width="200" height="34" rx="8" fill="#111C38" stroke="#1E293B"/>
-  <text x="148" y="198" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#CBD5E1">Direct PDF / DOCX / Image Upload</text>
+  <text x="148" y="198" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#CBD5E1">Windows · macOS · Linux · Mobile</text>
   <rect x="48" y="222" width="200" height="30" rx="99" fill="#064E3B" stroke="#34D399"/>
-  <text x="148" y="241" text-anchor="middle" font-family="Consolas, sans-serif" font-size="11.5" font-weight="700" fill="#6EE7B7">AUTH: user@gmail.com</text>
+  <text x="148" y="241" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#6EE7B7">Same Gmail Account Login</text>
 
   <!-- Arrow 1 -> 2 -->
   <path d="M276 160 H352" stroke="#22D3EE" stroke-width="3" stroke-dasharray="6 4"/>
   <polygon points="352,153 364,160 352,167" fill="#22D3EE"/>
 
-  <!-- Box 2: Discovery & Tunnel -->
+  <!-- Box 2: VelaSpool Bridge -->
   <rect x="366" y="48" width="228" height="224" rx="14" fill="#0B1327" stroke="#22D3EE" stroke-width="1.8"/>
   <rect x="366" y="48" width="228" height="40" rx="14" fill="#0A273B"/>
-  <text x="480" y="73" text-anchor="middle" font-family="Consolas, Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#67E8F9">02 // GMAIL QUANTUM BRIDGE</text>
+  <text x="480" y="73" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#67E8F9">02 · VELASPOOL BRIDGE</text>
   <rect x="386" y="106" width="188" height="58" rx="10" fill="#111C38" stroke="#1E3A5F"/>
-  <text x="480" y="129" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700" fill="#F8FAFC">Firebase Auth + RTDB</text>
-  <text x="480" y="149" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#94A3B8">Auto-discovers your PCs (Free)</text>
+  <text x="480" y="129" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700" fill="#F8FAFC">Instant Device Discovery</text>
+  <text x="480" y="149" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#94A3B8">Links your devices automatically</text>
   <rect x="386" y="178" width="188" height="72" rx="10" fill="#141E42" stroke="#6366F1"/>
-  <text x="480" y="201" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700" fill="#A5B4FC">Direct LAN or HTTPS Tunnel</text>
-  <text x="480" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#CBD5E1">Files stream directly PC-to-PC</text>
-  <text x="480" y="236" text-anchor="middle" font-family="Consolas, sans-serif" font-size="11" fill="#34D399" font-weight="700">ZERO CLOUD STORAGE</text>
+  <text x="480" y="201" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700" fill="#A5B4FC">Encrypted Direct Link</text>
+  <text x="480" y="220" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" fill="#CBD5E1">Fast local Wi-Fi or anywhere online</text>
+  <text x="480" y="236" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#34D399" font-weight="700">100% PRIVATE · NO STORED FILES</text>
 
   <!-- Arrow 2 -> 3 -->
   <path d="M602 160 H678" stroke="#6366F1" stroke-width="3" stroke-dasharray="6 4"/>
   <polygon points="678,153 690,160 678,167" fill="#6366F1"/>
 
-  <!-- Box 3: Host PC -->
+  <!-- Box 3: Printer PC -->
   <rect x="692" y="48" width="240" height="224" rx="14" fill="#0B1327" stroke="#6366F1" stroke-width="1.8"/>
   <rect x="692" y="48" width="240" height="40" rx="14" fill="#172047"/>
-  <text x="812" y="73" text-anchor="middle" font-family="Consolas, Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#A5B4FC">03 // HOST PC (PRINTERS)</text>
-  <text x="812" y="114" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#F8FAFC">Auto-Detected Hardware</text>
+  <text x="812" y="73" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="700" fill="#A5B4FC">03 · PRINTER HOST</text>
+  <text x="812" y="114" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#F8FAFC">Auto-Detected Printers</text>
   <rect x="712" y="132" width="200" height="34" rx="8" fill="#111C38" stroke="#1E293B"/>
-  <text x="812" y="154" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#CBD5E1">Company · Model · Color · Duplex</text>
+  <text x="812" y="154" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#CBD5E1">Brand · Model · Color · 2-Sided</text>
   <rect x="712" y="176" width="200" height="34" rx="8" fill="#111C38" stroke="#1E293B"/>
-  <text x="812" y="198" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#CBD5E1">Prints via Windows Print Spooler</text>
+  <text x="812" y="198" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#CBD5E1">Prints to USB or Wi-Fi Printer</text>
   <rect x="712" y="222" width="200" height="30" rx="99" fill="#450A0A" stroke="#F87171"/>
-  <text x="812" y="241" text-anchor="middle" font-family="Consolas, sans-serif" font-size="11.5" font-weight="700" fill="#FCA5A5">AUTO-WIPES FILE ON COMPLETE</text>
+  <text x="812" y="241" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#FCA5A5">AUTO-DELETES WHEN PRINTED</text>
 </svg>

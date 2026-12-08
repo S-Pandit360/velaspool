@@ -6,19 +6,13 @@ const gh = window.VELASPOOL_GITHUB || {
   macArmFilename: 'VelaSpool-Mac-arm64.dmg',
   macX64Filename: 'VelaSpool-Mac-x64.dmg',
   linuxAppImageFilename: 'VelaSpool-Linux-x86_64.AppImage',
-  linuxDebFilename: 'VelaSpool-Linux-amd64.deb'
+  linuxDebFilename: 'VelaSpool-Linux-amd64.deb',
+  androidApkFilename: 'VelaSpool-Android.apk',
+  iosIpaFilename: 'VelaSpool-iOS.ipa'
 };
-
-function isConfigured() {
-  return Boolean(gh.owner && gh.repo && gh.owner !== 'YOUR_GITHUB_USERNAME');
-}
 
 function getLatestDownloadUrl(filename) {
   return `https://github.com/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/releases/latest/download/${encodeURIComponent(filename)}`;
-}
-
-function getReleasesPageUrl() {
-  return `https://github.com/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/releases`;
 }
 
 function formatBytes(bytes) {
@@ -29,26 +23,26 @@ function formatBytes(bytes) {
 function bindDownloadTarget(key, url, filename) {
   document.querySelectorAll(`[data-dl="${key}"]`).forEach((el) => {
     el.setAttribute('href', url);
-    if (isConfigured() && filename) {
+    if (filename) {
       el.setAttribute('download', filename);
     }
   });
 }
 
-function bindAllDownloads(urls, releasesUrl) {
+function bindAllDownloads(urls) {
   bindDownloadTarget('setup', urls.setup, gh.setupFilename);
   bindDownloadTarget('portable', urls.portable, gh.portableFilename);
   bindDownloadTarget('mac-arm64', urls.macArm, gh.macArmFilename);
   bindDownloadTarget('mac-x64', urls.macX64, gh.macX64Filename);
   bindDownloadTarget('linux-appimage', urls.linuxAppImage, gh.linuxAppImageFilename);
   bindDownloadTarget('linux-deb', urls.linuxDeb, gh.linuxDebFilename);
-  bindDownloadTarget('releases', releasesUrl, null);
+  bindDownloadTarget('android-apk', urls.androidApk, gh.androidApkFilename);
+  bindDownloadTarget('ios-ipa', urls.iosIpa, gh.iosIpaFilename);
 }
 
-async function hydrateGitHubRelease() {
-  const statusEl = document.getElementById('ghReleaseStatus');
+async function hydrateReleaseDownloads() {
+  const statusEl = document.getElementById('downloadReadyStatus');
   const verBadgeEl = document.getElementById('releaseVersionBadge');
-  const releasesUrl = getReleasesPageUrl();
 
   const urls = {
     setup: getLatestDownloadUrl(gh.setupFilename),
@@ -56,13 +50,11 @@ async function hydrateGitHubRelease() {
     macArm: getLatestDownloadUrl(gh.macArmFilename),
     macX64: getLatestDownloadUrl(gh.macX64Filename),
     linuxAppImage: getLatestDownloadUrl(gh.linuxAppImageFilename),
-    linuxDeb: getLatestDownloadUrl(gh.linuxDebFilename)
+    linuxDeb: getLatestDownloadUrl(gh.linuxDebFilename),
+    androidApk: getLatestDownloadUrl(gh.androidApkFilename),
+    iosIpa: getLatestDownloadUrl(gh.iosIpaFilename)
   };
-  bindAllDownloads(urls, releasesUrl);
-
-  if (statusEl) {
-    statusEl.innerHTML = `Connected to GitHub: <a href="${releasesUrl}" target="_blank" rel="noopener"><strong>${gh.owner}/${gh.repo}</strong></a> (checking latest release...)`;
-  }
+  bindAllDownloads(urls);
 
   try {
     const resp = await fetch(`https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/releases/latest`);
@@ -80,6 +72,8 @@ async function hydrateGitHubRelease() {
     const macX64Asset = findAsset(gh.macX64Filename, /(x64|x86_64)\.dmg$/i);
     const linuxAppAsset = findAsset(gh.linuxAppImageFilename, /\.AppImage$/i);
     const linuxDebAsset = findAsset(gh.linuxDebFilename, /\.deb$/i);
+    const androidAsset = findAsset(gh.androidApkFilename, /\.apk$/i);
+    const iosAsset = findAsset(gh.iosIpaFilename, /\.ipa$/i);
 
     if (setupAsset?.browser_download_url) urls.setup = setupAsset.browser_download_url;
     if (portableAsset?.browser_download_url) urls.portable = portableAsset.browser_download_url;
@@ -87,30 +81,33 @@ async function hydrateGitHubRelease() {
     if (macX64Asset?.browser_download_url) urls.macX64 = macX64Asset.browser_download_url;
     if (linuxAppAsset?.browser_download_url) urls.linuxAppImage = linuxAppAsset.browser_download_url;
     if (linuxDebAsset?.browser_download_url) urls.linuxDeb = linuxDebAsset.browser_download_url;
+    if (androidAsset?.browser_download_url) urls.androidApk = androidAsset.browser_download_url;
+    if (iosAsset?.browser_download_url) urls.iosIpa = iosAsset.browser_download_url;
 
-    bindAllDownloads(urls, release.html_url || releasesUrl);
+    bindAllDownloads(urls);
 
     if (verBadgeEl && release.tag_name) {
-      verBadgeEl.textContent = `Latest: ${release.tag_name} · Win / macOS / Linux`;
+      verBadgeEl.textContent = `Version ${release.tag_name} · Windows, Linux, macOS, Android & iOS`;
     }
     const setSizeText = (elId, fallbackName, asset) => {
       const el = document.getElementById(elId);
       if (!el) return;
       el.textContent = asset?.size
         ? `${asset.name} · ${formatBytes(asset.size)}`
-        : `${fallbackName} · Direct GitHub Download`;
+        : `${fallbackName} · Direct Download`;
     };
     setSizeText('setupSizeLabel', gh.setupFilename, setupAsset);
     setSizeText('portableSizeLabel', gh.portableFilename, portableAsset);
-    setSizeText('macSizeLabel', 'VelaSpool-Mac (arm64 & x64)', macArmAsset || macX64Asset);
-    setSizeText('linuxSizeLabel', 'VelaSpool-Linux (AppImage & .deb)', linuxAppAsset || linuxDebAsset);
+    setSizeText('macSizeLabel', 'VelaSpool-Mac (Apple Silicon & Intel)', macArmAsset || macX64Asset);
+    setSizeText('linuxSizeLabel', 'AppImage & Debian (.deb)', linuxAppAsset || linuxDebAsset);
+    setSizeText('mobileSizeLabel', 'Android (.apk) & iOS (.ipa)', androidAsset || iosAsset);
 
     if (statusEl) {
-      statusEl.innerHTML = `Serving latest GitHub Release <strong>${release.tag_name || ''}</strong> from <a href="${release.html_url || releasesUrl}" target="_blank" rel="noopener">${gh.owner}/${gh.repo}</a>.`;
+      statusEl.innerHTML = `Latest version <strong>${release.tag_name || ''}</strong> ready for direct download.`;
     }
   } catch {
     if (statusEl) {
-      statusEl.innerHTML = `Direct downloads linked to <a href="${releasesUrl}" target="_blank" rel="noopener">${gh.owner}/${gh.repo}/releases/latest</a>.`;
+      statusEl.textContent = 'Direct downloads ready.';
     }
   }
 }
@@ -121,37 +118,4 @@ document.querySelectorAll('.faq-q').forEach((btn) => {
   });
 });
 
-const closeModalBtn = document.getElementById('closeGhModalBtn');
-if (closeModalBtn) {
-  closeModalBtn.addEventListener('click', () => {
-    document.getElementById('ghConfigModal').classList.add('hidden');
-  });
-}
-
-document.querySelectorAll('pre').forEach((pre) => {
-  if (pre.id === 'readmePre') return;
-  const btn = document.createElement('button');
-  btn.className = 'copy-btn';
-  btn.type = 'button';
-  btn.textContent = 'Copy';
-  btn.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(pre.innerText.replace(/^Copy\s*/, ''));
-    btn.textContent = 'Copied!';
-    setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
-  });
-  pre.appendChild(btn);
-});
-
-const readmePre = document.getElementById('readmePre');
-if (readmePre) {
-  fetch('/README.md')
-    .then((r) => (r.ok ? r.text() : 'README.md not found.'))
-    .then((txt) => {
-      readmePre.querySelector('code').textContent = txt;
-    })
-    .catch(() => {
-      readmePre.querySelector('code').textContent = 'Could not load README.md.';
-    });
-}
-
-hydrateGitHubRelease();
+hydrateReleaseDownloads();

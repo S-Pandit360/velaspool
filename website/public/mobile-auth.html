@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelaSpool — Sign in with Gmail</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 18px;
+      background: radial-gradient(circle at top, #101b3d 0%, #040712 75%); color: #e2e8f0;
+    }
+    .card {
+      width: min(410px, 100%); background: rgba(11, 19, 39, 0.94); border-radius: 22px; padding: 30px 24px;
+      border: 1px solid rgba(34, 211, 238, 0.35); text-align: center;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+    }
+    .logo { width: 58px; height: 58px; border-radius: 14px; margin-bottom: 14px; }
+    h1 { margin: 0 0 8px; font-size: 22px; color: #f8fafc; }
+    p { margin: 0 0 22px; color: #94a3b8; font-size: 14px; line-height: 1.5; }
+    button, .fallback-link {
+      width: 100%; padding: 13px 18px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #ffffff; color: #0f172a; font-size: 15px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status { margin-top: 16px; font-size: 13px; color: #94a3b8; min-height: 20px; }
+    .ok { color: #34d399; font-weight: 600; }
+    .err { color: #f87171; font-weight: 600; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="logo" src="/logo.png" alt="VelaSpool" />
+    <h1>Sign in to VelaSpool</h1>
+    <p>Sign in with your Gmail account to print directly to your connected printers from anywhere.</p>
+
+    <button id="googleBtn" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.96 2.31-2.05 3.02l3.31 2.57c1.93-1.78 3.04-4.4 3.04-7.49 0-.72-.06-1.41-.19-2.08H12z"/>
+        <path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.43l-3.31-2.57c-.92.62-2.1.98-3.31.98-2.55 0-4.71-1.72-5.48-4.04H3.1v2.64C4.75 19.86 8.12 22 12 22z"/>
+        <path fill="#4A90E2" d="M6.52 13.94A5.98 5.98 0 0 1 6.2 12c0-.67.12-1.32.32-1.94V7.42H3.1A9.97 9.97 0 0 0 2 12c0 1.61.39 3.13 1.1 4.58l3.42-2.64z"/>
+        <path fill="#FBBC05" d="M12 6.02c1.47 0 2.79.51 3.83 1.5l2.87-2.87C16.95 3.02 14.7 2 12 2 8.12 2 4.75 4.14 3.1 7.42l3.42 2.64C7.29 7.74 9.45 6.02 12 6.02z"/>
+      </svg>
+      <span>Continue with Gmail</span>
+    </button>
+
+    <a id="returnLink" class="fallback-link hidden" href="#">Return to VelaSpool App</a>
+    <div id="status" class="status">Preparing secure sign-in...</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithRedirect, signInWithPopup, getRedirectResult } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC292SQx_O7FJm-eI0aoIUkQKyZt31aH9I",
+      authDomain: "velaspool-app.firebaseapp.com",
+      databaseURL: "https://velaspool-app-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "velaspool-app"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    const btn = document.getElementById('googleBtn');
+    const statusEl = document.getElementById('status');
+    const returnLink = document.getElementById('returnLink');
+
+    function encodeBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (const b of bytes) bin += String.fromCharCode(b);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function handoffToMobile(user) {
+      statusEl.className = 'status ok';
+      statusEl.textContent = `Signed in as ${user.email}. Returning to VelaSpool...`;
+
+      const idToken = await user.getIdToken();
+      const tokenRes = await user.getIdTokenResult();
+      const expiresAt = Date.parse(tokenRes.expirationTime) || (Date.now() + 3500 * 1000);
+
+      const payload = encodeBase64Url(JSON.stringify({
+        uid: user.uid,
+        email: user.email || '',
+        displayName: user.displayName || user.email || 'User',
+        photoURL: user.photoURL || '',
+        idToken,
+        refreshToken: user.refreshToken || '',
+        expiresAt
+      }));
+
+      const callbackUrl = `velaspool://auth?session=${encodeURIComponent(payload)}`;
+      returnLink.href = callbackUrl;
+      btn.classList.add('hidden');
+      returnLink.classList.remove('hidden');
+      window.location.replace(callbackUrl);
+    }
+
+    async function init() {
+      btn.disabled = true;
+      try {
+        const redir = await getRedirectResult(auth);
+        if (redir && redir.user) {
+          await handoffToMobile(redir.user);
+          return;
+        }
+      } catch (err) {
+        statusEl.className = 'status err';
+        statusEl.textContent = err.message || 'Could not complete sign-in.';
+      }
+
+      btn.disabled = false;
+      statusEl.textContent = 'Tap above to connect your Gmail account.';
+
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        statusEl.className = 'status';
+        statusEl.textContent = 'Opening Gmail sign-in...';
+        try {
+          // Use redirect on mobile browsers so popups are never blocked
+          await signInWithRedirect(auth, provider);
+        } catch (err) {
+          try {
+            const pop = await signInWithPopup(auth, provider);
+            await handoffToMobile(pop.user);
+          } catch (popErr) {
+            statusEl.className = 'status err';
+            statusEl.textContent = popErr.message || 'Sign-in failed.';
+            btn.disabled = false;
+          }
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>

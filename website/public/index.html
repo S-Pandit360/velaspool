@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VelaSpool — Cross-Platform Remote Printer Bridge (Windows, macOS &amp; Linux)</title>
-  <meta name="description" content="One free app for Windows, macOS, and Linux that works both ways like remote desktop for your printer. Sign in with the same Gmail on any PC or Mac and print from Word, Excel, Photoshop, LibreOffice, or VelaSpool directly." />
+  <title>VelaSpool — Remote Printing for Windows, Linux, macOS, iOS &amp; Android</title>
+  <meta name="description" content="One free app that works both ways like remote desktop for your printer. Available for Windows, Linux, macOS, iOS, and Android. Sign in with the same Gmail account and print from anywhere." />
   <link rel="icon" type="image/png" href="/logo.png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -19,12 +19,12 @@
         <a href="#how-it-works">How It Works</a>
         <a href="#features">Features</a>
         <a href="#downloads">Download</a>
-        <a href="/docs">Documentation</a>
+        <a href="/docs">User Guide</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div style="display:flex;gap:8px;align-items:center;">
-        <a href="/docs" class="btn">Full Docs</a>
-        <a href="#downloads" class="btn btn-primary">Download Now</a>
+        <a href="/docs" class="btn">User Guide</a>
+        <a href="#downloads" class="btn btn-primary">Download App</a>
       </div>
     </div>
   </header>
@@ -33,10 +33,10 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="pill"><span class="pulse-dot"></span>Windows &middot; macOS &middot; Linux &middot; Gmail Uplink &middot; Zero-Trace Auto-Wipe</div>
+        <div class="pill"><span class="pulse-dot"></span>Windows &middot; Linux &middot; macOS &middot; iOS &middot; Android</div>
         <h1>Remote Desktop &mdash; Engineered for Your Printers.</h1>
         <p>
-          <strong>VelaSpool</strong> is a unified cross-platform desktop application for <strong>Windows, macOS, and Linux</strong> that works both ways. Run it on the computer connected to your USB or Wi-Fi printer, sign in with the <strong>same Gmail account</strong> on any other PC or Mac, and print directly inside VelaSpool or from <strong>Word, Excel, Photoshop, LibreOffice, and Chrome</strong>.
+          <strong>VelaSpool</strong> lets your devices print through the printers connected to your main computer from anywhere. Install it on your printer computer, sign in with the <strong>same Gmail account</strong> on any other device, and print inside VelaSpool or directly from <strong>Word, Excel, Photoshop, and your browser</strong>.
         </p>
         <div class="hero-actions">
           <a data-dl="setup" href="#downloads" class="btn btn-primary btn-lg">
@@ -46,17 +46,18 @@
             macOS (.dmg)
           </a>
           <a data-dl="linux-appimage" href="#downloads" class="btn btn-lg">
-            Linux (.AppImage)
+            Linux
           </a>
-          <a href="/docs" class="btn btn-lg">Docs</a>
+          <a data-dl="android-apk" href="#downloads" class="btn btn-lg">Android (.apk)</a>
+          <a data-dl="ios-ipa" href="#downloads" class="btn btn-lg">iOS (.ipa)</a>
         </div>
         <div class="hero-meta">
-          Auto-detects Company, Model, Color/B&amp;W &amp; Duplex &middot; Windows Spooler + macOS/Linux CUPS &middot; Auto-deletes printed files
+          100% Free Gmail Login &middot; Auto-Detects Printer Brand, Model, Color &amp; 2-Sided Support &middot; Auto-Deletes Files After Print
         </div>
       </div>
 
       <div class="hero-visual">
-        <img id="heroImg" src="/images/hero-velaspool.jpg" onerror="this.src='/images/workflow-showcase.jpg'" alt="VelaSpool remote printing between two Windows PCs" />
+        <img id="heroImg" src="/images/hero-velaspool.jpg" alt="VelaSpool remote printing between multiple devices and a wireless printer" />
       </div>
     </div>
   </section>
@@ -65,28 +66,28 @@
   <section id="how-it-works" class="section">
     <div class="wrap">
       <div class="section-head">
-        <h2>One App. Two Directions. Zero Configuration.</h2>
-        <p>Every PC running VelaSpool can share its connected printers (Host Mode) and print to your other PCs (Client Mode) using a single Gmail sign-in.</p>
+        <h2>One App. Every Device. Zero Setup Hassle.</h2>
+        <p>Every computer running VelaSpool can both share its connected printers and print to your other devices using one simple Gmail sign-in.</p>
       </div>
       <div class="showcase-img" style="margin-bottom:28px;">
-        <img src="/images/architecture-diagram.svg" alt="VelaSpool architecture diagram showing Remote PC, Same-Gmail Bridge, and Host PC" />
+        <img src="/images/architecture-diagram.svg" alt="How VelaSpool connects your devices to your printer securely" />
       </div>
 
       <div class="grid-3">
         <div class="card">
           <span class="badge">Step 1</span>
           <h3>Sign In With Same Gmail</h3>
-          <p>Click <strong>Sign in with Gmail</strong> on your printer PC and your laptop/remote PC. Both devices link automatically—no IP addresses or access codes needed.</p>
+          <p>Click <strong>Sign in with Gmail</strong> on your printer computer and on your other devices. They connect to each other automatically — no IP addresses or passcodes needed.</p>
         </div>
         <div class="card">
           <span class="badge badge-cyan">Step 2</span>
           <h3>Auto-Detected Printer Specs</h3>
-          <p>VelaSpool reads Windows drivers automatically to display each printer's <strong>Company</strong>, <strong>Model</strong>, <strong>Color vs B&amp;W</strong>, and <strong>Duplex (2-Sided)</strong> support.</p>
+          <p>VelaSpool detects every connected printer's <strong>Brand</strong>, <strong>Model</strong>, <strong>Color vs Black &amp; White</strong>, and <strong>2-Sided Duplex</strong> capabilities automatically.</p>
         </div>
         <div class="card">
           <span class="badge badge-green">Step 3</span>
-          <h3>Print Anywhere &amp; Auto-Wipe</h3>
-          <p>Print inside VelaSpool or from any Windows app via <code>VelaSpool Remote Printer</code>. Once spooled, uploaded/temp files are deleted automatically.</p>
+          <h3>Print Anywhere &amp; Auto-Delete</h3>
+          <p>Print inside VelaSpool or directly from any app using <code>VelaSpool Remote Printer</code>. As soon as printing finishes, your files are deleted automatically.</p>
         </div>
       </div>
     </div>
@@ -100,15 +101,15 @@
           <img src="/images/workflow-showcase.jpg" alt="Print from Microsoft Word, Excel, and Photoshop to a remote printer using VelaSpool" />
         </div>
         <div>
-          <span class="badge badge-cyan">Virtual Windows Printer Included</span>
+          <span class="badge badge-cyan">Works Inside Every App</span>
           <h2 style="margin:10px 0 12px;font-size:28px;">Print Directly From Word, Excel, Photoshop &amp; Chrome</h2>
           <p style="color:var(--muted);">
-            No separate public client download required. One click inside VelaSpool installs <strong>VelaSpool Remote Printer</strong> right into Windows Devices &amp; Printers.
+            One click inside VelaSpool adds <strong>VelaSpool Remote Printer</strong> right into your system printer list — no extra tools required.
           </p>
           <ul class="list">
-            <li>Hit <code>Ctrl+P</code> in Word, Excel, Photoshop, or any PDF viewer and pick <strong>VelaSpool Remote Printer</strong>.</li>
-            <li>VelaSpool pops up automatically so you can pick which remote PC &amp; printer to use, set copies, Color/B&amp;W, and 2-sided Duplex.</li>
-            <li>Prefers ultra-fast direct LAN when on the same Wi-Fi, or routes through an encrypted Cloudflare Tunnel over the internet.</li>
+            <li>Press Print in Word, Excel, Photoshop, or any browser and select <strong>VelaSpool Remote Printer</strong>.</li>
+            <li>Choose which remote computer and printer to send to, set copies, Color or B&amp;W, and 2-sided printing.</li>
+            <li>Uses fast local Wi-Fi when nearby, or connects securely over the internet from anywhere.</li>
           </ul>
         </div>
       </div>
@@ -118,17 +119,17 @@
           <span class="badge">Smart Hardware Detection</span>
           <h2 style="margin:10px 0 12px;font-size:28px;">Knows Every Printer's Brand, Model, Color &amp; Duplex Support</h2>
           <p style="color:var(--muted);">
-            Whether you connect a Brother monochrome laser printer via USB or an HP color inkjet over Wi-Fi, VelaSpool inspects the Windows driver and print schema XML automatically.
+            Whether your printer connects via USB cable or Wi-Fi, VelaSpool reads its hardware specs automatically so you always pick the right print options.
           </p>
           <ul class="list">
-            <li><strong>Company &amp; Model:</strong> Automatically identifies Brother, HP, Canon, Epson, Samsung, Xerox, Ricoh, Kyocera, and more.</li>
-            <li><strong>Capability Guardrails:</strong> Automatically locks Color on B&amp;W-only printers and disables 2-sided Duplex on single-sided printers.</li>
-            <li><strong>Clean Privacy:</strong> Uploaded files are deleted immediately after printing, and uninstalling wipes 100% of local data.</li>
+            <li><strong>Brand &amp; Model:</strong> Automatically identifies Brother, HP, Canon, Epson, Samsung, Xerox, Ricoh, Kyocera, and more.</li>
+            <li><strong>Smart Options:</strong> Automatically locks Color on B&amp;W-only printers and disables 2-sided printing on single-sided models.</li>
+            <li><strong>Complete Privacy:</strong> Printed files are erased automatically after completion, and uninstalling leaves zero files behind.</li>
           </ul>
         </div>
         <div class="app-mockup">
           <div class="mockup-bar">
-            <span>VelaSpool &mdash; Remote PCs &amp; Printers</span>
+            <span>VelaSpool &mdash; Connected Devices &amp; Printers</span>
             <span class="tag ok">Gmail Synced</span>
           </div>
           <div class="mockup-body">
@@ -147,7 +148,7 @@
             </div>
             <div class="printer-demo-card secondary">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Home-Studio-PC &rarr; Epson L3250 Series</strong>
+                <strong>Home-Studio-Mac &rarr; Epson L3250 Series</strong>
                 <span class="tag ok">Ready</span>
               </div>
               <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Epson &bull; L3250 Series</div>
@@ -155,7 +156,7 @@
                 <span class="tag">Epson</span>
                 <span class="tag color">Color + B&amp;W</span>
                 <span class="tag">Single-Sided</span>
-                <span class="tag">Wi-Fi / Network</span>
+                <span class="tag">Wi-Fi</span>
               </div>
             </div>
           </div>
@@ -164,29 +165,29 @@
     </div>
   </section>
 
-  <!-- Downloads (GitHub Releases) -->
+  <!-- Downloads -->
   <section id="downloads" class="section">
     <div class="wrap">
       <div class="section-head">
-        <span class="badge" id="releaseVersionBadge">Windows &middot; macOS &middot; Linux</span>
-        <h2 style="margin-top:10px;">Download VelaSpool from GitHub</h2>
-        <p>Every platform includes Host + Client + Virtual Printer + Built-in Auto-Updater in one app. Mix and match freely — e.g. print from a MacBook or Ubuntu laptop to a Windows printer PC.</p>
+        <span class="badge" id="releaseVersionBadge">Windows &middot; Linux &middot; macOS &middot; iOS &middot; Android</span>
+        <h2 style="margin-top:10px;">Download VelaSpool</h2>
+        <p>Available across desktop and mobile platforms. Sign in with the same Gmail account across all your devices to print seamlessly.</p>
       </div>
 
       <div class="gh-status-bar">
-        <div id="ghReleaseStatus">Checking GitHub Releases...</div>
-        <a data-dl="releases" href="#downloads" target="_blank" rel="noopener" class="btn btn-sm">View GitHub Releases</a>
+        <div id="downloadReadyStatus">Preparing direct downloads...</div>
+        <span class="badge badge-green">100% Free &middot; Auto-Updating</span>
       </div>
 
       <div class="grid-2">
         <div class="dl-card featured">
           <div>
-            <span class="badge badge-green">Windows 10 / 11 (x64)</span>
+            <span class="badge badge-green">Windows 10 / 11</span>
             <h3 style="margin:10px 0 6px;font-size:21px;">VelaSpool for Windows</h3>
             <p class="dl-meta" id="setupSizeLabel">VelaSpool-Setup.exe</p>
             <p class="dl-meta" id="portableSizeLabel" style="margin-top:-8px;">VelaSpool.exe (Portable)</p>
             <p style="color:var(--muted);font-size:14.5px;">
-              Installer includes Desktop/Start Menu shortcuts and clean Windows Apps Uninstaller. Portable runs standalone with in-app data wipe.
+              Choose the Windows Installer for everyday computers (includes clean Windows uninstall) or Portable to run without installing.
             </p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -199,31 +200,44 @@
           <div>
             <span class="badge badge-cyan">macOS (Apple Silicon &amp; Intel)</span>
             <h3 style="margin:10px 0 6px;font-size:21px;">VelaSpool for macOS</h3>
-            <p class="dl-meta" id="macSizeLabel">VelaSpool-Mac (arm64 &amp; x64 .dmg)</p>
+            <p class="dl-meta" id="macSizeLabel">VelaSpool-Mac (Apple Silicon &amp; Intel)</p>
             <p style="color:var(--muted);font-size:14.5px;">
-              Native CUPS printer sharing + macOS <code>PDF &rarr; Print via VelaSpool</code> integration in every Mac app's Print dialog.
+              Share Mac-connected printers and print directly from any Mac application using the built-in Print menu.
             </p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <a data-dl="mac-arm64" href="#downloads" class="btn btn-primary">Apple Silicon (M1–M4 .dmg)</a>
+            <a data-dl="mac-arm64" href="#downloads" class="btn btn-primary">Apple Silicon (.dmg)</a>
             <a data-dl="mac-x64" href="#downloads" class="btn">Intel Mac (.dmg)</a>
           </div>
         </div>
 
-        <div class="dl-card" style="grid-column: 1 / -1;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;">
-            <div style="max-width:680px;">
-              <span class="badge">Linux (Ubuntu / Debian / Fedora / Arch)</span>
-              <h3 style="margin:10px 0 6px;font-size:21px;">VelaSpool for Linux (x64)</h3>
-              <p class="dl-meta" id="linuxSizeLabel">VelaSpool-Linux-x86_64.AppImage &amp; .deb</p>
-              <p style="color:var(--muted);font-size:14.5px;margin-bottom:0;">
-                Full CUPS printer auto-detection (<code>lpstat</code>/<code>lpoptions</code>), LibreOffice Office conversion, and 1-click CUPS Virtual Printer backend.
-              </p>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <a data-dl="linux-appimage" href="#downloads" class="btn btn-primary">Download .AppImage</a>
-              <a data-dl="linux-deb" href="#downloads" class="btn">Download .deb</a>
-            </div>
+        <div class="dl-card">
+          <div>
+            <span class="badge">Linux (Ubuntu / Debian / Fedora / Arch)</span>
+            <h3 style="margin:10px 0 6px;font-size:21px;">VelaSpool for Linux</h3>
+            <p class="dl-meta" id="linuxSizeLabel">AppImage &amp; Debian (.deb)</p>
+            <p style="color:var(--muted);font-size:14.5px;">
+              Full support for Linux printers with automatic brand, model, color, and 2-sided detection plus virtual printer support.
+            </p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a data-dl="linux-appimage" href="#downloads" class="btn btn-primary">Download .AppImage</a>
+            <a data-dl="linux-deb" href="#downloads" class="btn">Download .deb</a>
+          </div>
+        </div>
+
+        <div class="dl-card">
+          <div>
+            <span class="badge badge-cyan">Mobile Apps (Android &amp; iOS)</span>
+            <h3 style="margin:10px 0 6px;font-size:21px;">VelaSpool for Android &amp; iOS</h3>
+            <p class="dl-meta" id="mobileSizeLabel">VelaSpool-Android.apk &amp; VelaSpool-iOS.ipa</p>
+            <p style="color:var(--muted);font-size:14.5px;">
+              Print PDFs, documents, and photos from your Android phone, iPhone, or iPad — or use Share &rarr; VelaSpool inside WhatsApp, Photos, and Mail. (iOS IPA requires sideloading via AltStore/Sideloadly until App Store release.)
+            </p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a data-dl="android-apk" href="#downloads" class="btn btn-primary">Download Android (.apk)</a>
+            <a data-dl="ios-ipa" href="#downloads" class="btn">Download iOS (.ipa)</a>
           </div>
         </div>
       </div>
@@ -238,20 +252,24 @@
       </div>
       <div class="faq-list">
         <div class="faq-item">
-          <button class="faq-q" type="button">Do users need a Firebase account to use VelaSpool? <span>+</span></button>
-          <div class="faq-a">No. VelaSpool already includes the Firebase configuration inside the executable. Anyone who downloads it just clicks <strong>Sign in with Gmail</strong> using their regular Gmail account.</div>
+          <button class="faq-q" type="button">What platforms does VelaSpool support? <span>+</span></button>
+          <div class="faq-a">VelaSpool runs across <strong>Windows, Linux, macOS, Android, and iOS</strong>. Connect any combination using the same Gmail account.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" type="button">Are my printed documents stored on Firebase or on the Host PC? <span>+</span></button>
-          <div class="faq-a">No. Documents never pass through Firebase—they stream directly from your Client PC to your Host PC over LAN or encrypted HTTPS tunnel, and temporary upload/converted files are automatically deleted as soon as printing finishes.</div>
+          <button class="faq-q" type="button">Do I need any special account or paid subscription? <span>+</span></button>
+          <div class="faq-a">No. VelaSpool is 100% free — just sign in with your regular Gmail account on the devices you want to link together.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" type="button">How do I uninstall VelaSpool completely with zero leftover files? <span>+</span></button>
-          <div class="faq-a">If you used <code>VelaSpool-Setup.exe</code>, uninstall normally from <strong>Windows Settings &rarr; Apps</strong>. It removes the program, <code>VelaSpool Remote Printer</code>, <code>C:\ProgramData\VelaSpool</code>, and all AppData caches. Portable users can click <strong>Settings &rarr; Uninstall &amp; Wipe All PC Data</strong>.</div>
+          <button class="faq-q" type="button">Are my printed documents saved or left behind after printing? <span>+</span></button>
+          <div class="faq-a">No. Files are sent directly to your printer computer and deleted automatically as soon as your document finishes printing.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" type="button">Does it support printing from Word, Excel, Photoshop, and Chrome? <span>+</span></button>
-          <div class="faq-a">Yes. Click <strong>Install Virtual Printer</strong> inside VelaSpool once to add <code>VelaSpool Remote Printer</code> to Windows Control Panel, then print from any Windows software just like a local printer.</div>
+          <button class="faq-q" type="button">Can I print from Microsoft Word, Excel, or Photoshop? <span>+</span></button>
+          <div class="faq-a">Yes. Click <strong>Install Virtual Printer</strong> inside VelaSpool once, then select <strong>VelaSpool Remote Printer</strong> from the Print menu in Word, Excel, Photoshop, or your browser.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button">Does uninstalling remove all files from my computer? <span>+</span></button>
+          <div class="faq-a">Yes. Uninstalling removes the app, the virtual printer, and all temporary data and settings cleanly so nothing is left behind.</div>
         </div>
       </div>
     </div>
@@ -259,32 +277,13 @@
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <div><strong>VelaSpool</strong> &mdash; Remote Printer Bridge for Windows</div>
+      <div><strong>VelaSpool</strong> &mdash; Remote Printing Across Windows, Linux, macOS, iOS &amp; Android</div>
       <div style="display:flex;gap:16px;">
-        <a href="/docs">Documentation</a>
+        <a href="/docs">User Guide</a>
         <a href="#downloads">Downloads</a>
-        <a data-dl="releases" href="#downloads" target="_blank" rel="noopener">GitHub Releases</a>
       </div>
     </div>
   </footer>
-
-  <!-- Modal shown if website/public/config.js still has placeholder GitHub username -->
-  <div id="ghConfigModal" class="modal hidden">
-    <div class="modal-card">
-      <h3 style="margin-top:0;">Link Your GitHub Repository</h3>
-      <p style="color:var(--muted);font-size:14px;">
-        To serve <code>VelaSpool-Setup.exe</code> and <code>VelaSpool.exe</code> directly from your GitHub Releases:
-      </p>
-      <ol class="list">
-        <li>Create a GitHub release and upload <code>VelaSpool-Setup.exe</code> and <code>VelaSpool.exe</code> from <code>velaspool/dist/</code>.</li>
-        <li>Open <code>website/public/config.js</code> and replace <code>YOUR_GITHUB_USERNAME</code> and <code>velaspool</code> with your GitHub username and repo name.</li>
-        <li>Redeploy with <code>deploy-to-firebase.bat</code>.</li>
-      </ol>
-      <div style="margin-top:16px;text-align:right;">
-        <button id="closeGhModalBtn" type="button" class="btn btn-primary">Got It</button>
-      </div>
-    </div>
-  </div>
 
   <script src="/config.js"></script>
   <script src="/app.js"></script>
